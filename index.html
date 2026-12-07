@@ -248,7 +248,7 @@ code{font-family:var(--mono);font-size:.9em;background:rgba(46,42,40,.07);paddin
 
 <script>
 const P = {};
-const L = {"aeza": {"t": "aeza.net", "u": "https://aeza.net"}, "timeweb": {"t": "timeweb.cloud", "u": "https://timeweb.cloud"}, "selectel": {"t": "selectel.ru", "u": "https://selectel.ru"}, "hermes": {"t": "Hermes — документация", "u": "https://hermes-agent.nousresearch.com/docs"}, "hermesprov": {"t": "Hermes — подключение моделей", "u": "https://hermes-agent.nousresearch.com/docs/integrations/providers"}, "hermestg": {"t": "Hermes — Telegram", "u": "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram"}, "hermesskills": {"t": "Hermes — навыки", "u": "https://hermes-agent.nousresearch.com/docs/user-guide/features/skills"}, "hermesvision": {"t": "Hermes — картинки", "u": "https://hermes-agent.nousresearch.com/docs/user-guide/features/vision"}, "hermesfb": {"t": "Hermes — резервная модель", "u": "https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers"}, "chatgpt": {"t": "chatgpt.com", "u": "https://chatgpt.com"}, "claude": {"t": "claude.ai", "u": "https://claude.ai"}, "console": {"t": "console.anthropic.com", "u": "https://console.anthropic.com"}, "nous": {"t": "portal.nousresearch.com", "u": "https://portal.nousresearch.com"}, "botfather": {"t": "@BotFather", "u": "https://t.me/BotFather"}, "userinfo": {"t": "@userinfobot", "u": "https://t.me/userinfobot"}, "el": {"t": "elevenlabs.io", "u": "https://elevenlabs.io"}, "elkeys": {"t": "Ключи ElevenLabs", "u": "https://elevenlabs.io/app/settings/api-keys"}, "whisper": {"t": "faster-whisper на GitHub", "u": "https://github.com/SYSTRAN/faster-whisper"}, "ubuntu": {"t": "ubuntu.com", "u": "https://ubuntu.com"}};
+const L = {"aeza": {"t": "AEZA — сайт", "u": "https://aeza.net/ru/virtual-servers"}, "aezamy": {"t": "AEZA — кабинет", "u": "https://my.aeza.net"}, "xorek": {"t": "Хорёк — сайт", "u": "https://xorek.cloud/ru/vps"}, "xorekmy": {"t": "Хорёк — кабинет", "u": "https://my.xorek.cloud"}, "xorekterms": {"t": "Хорёк — оферта", "u": "https://xorek.cloud/ru/terms"}, "timeweb": {"t": "timeweb.cloud", "u": "https://timeweb.cloud"}, "selectel": {"t": "selectel.ru", "u": "https://selectel.ru"}, "hermes": {"t": "Hermes — документация", "u": "https://hermes-agent.nousresearch.com/docs"}, "hermesprov": {"t": "Hermes — подключение моделей", "u": "https://hermes-agent.nousresearch.com/docs/integrations/providers"}, "hermestg": {"t": "Hermes — Telegram", "u": "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram"}, "hermesskills": {"t": "Hermes — навыки", "u": "https://hermes-agent.nousresearch.com/docs/user-guide/features/skills"}, "hermesvision": {"t": "Hermes — картинки", "u": "https://hermes-agent.nousresearch.com/docs/user-guide/features/vision"}, "hermesfb": {"t": "Hermes — резервная модель", "u": "https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers"}, "chatgpt": {"t": "chatgpt.com", "u": "https://chatgpt.com"}, "claude": {"t": "claude.ai", "u": "https://claude.ai"}, "console": {"t": "console.anthropic.com", "u": "https://console.anthropic.com"}, "nous": {"t": "portal.nousresearch.com", "u": "https://portal.nousresearch.com"}, "botfather": {"t": "@BotFather", "u": "https://t.me/BotFather"}, "userinfo": {"t": "@userinfobot", "u": "https://t.me/userinfobot"}, "el": {"t": "elevenlabs.io", "u": "https://elevenlabs.io"}, "elkeys": {"t": "Ключи ElevenLabs", "u": "https://elevenlabs.io/app/settings/api-keys"}, "whisper": {"t": "faster-whisper на GitHub", "u": "https://github.com/SYSTRAN/faster-whisper"}, "ubuntu": {"t": "ubuntu.com", "u": "https://ubuntu.com"}};
 const LESSONS = [
 {
 "id": "l1",
@@ -756,8 +756,8 @@ const LESSONS = [
 [
 "Хостинг (VPS)",
 "Сервер для агента",
-"Без VPN. Способ оплаты — на сайте хостинга [проверить на дату записи]",
-"@aeza"
+"Без VPN. Хорёк принимает МИР, Visa, MasterCard, СБП и PayPal. У AEZA способы оплаты смотрите на её сайте [проверить на дату записи]",
+"@xorek"
 ],
 [
 "ChatGPT",
@@ -1043,7 +1043,7 @@ const LESSONS = [
 "r": [
 [
 "Система",
-"Ubuntu LTS, свежая версия",
+"Ubuntu LTS, самая свежая в списке",
 "Все команды модуля написаны под Ubuntu"
 ],
 [
@@ -1068,33 +1068,142 @@ const LESSONS = [
 ],
 [
 "Страна",
-"Там, откуда доступны ваши сервисы",
-"Часть сервисов закрыта по региону"
+"Нидерланды, Финляндия или Германия",
+"ChatGPT и Claude из России недоступны, поэтому вы и включаете VPN. С сервера в Москве агент до модели не достучится"
 ]
 ]
 }
 },
 {
-"p": "Я беру AEZA: русскоязычная панель, веб-консоль, Ubuntu. Сервер на 2 ядра, 4 ГБ памяти и 59 ГБ диска тянет Ноя с голосом. Можно сравнить и другие хостинги, цены и страны смотрите на их сайтах."
+"p": "Мой Ной живёт на AEZA. Второй мой сервер — в Хорьке, и на уроке я показываю заказ именно там. Подходят оба, сравнение ниже."
 },
 {
 "links": [
-"aeza",
-"timeweb",
-"selectel"
+"xorek",
+"aeza"
 ]
+}
+]
+},
+{
+"h": "AEZA или Хорёк",
+"s": "Что написано на их сайтах в декабре 2026",
+"c": [
+{
+"table": {
+"h": [
+"",
+"Хорёк",
+"AEZA"
+],
+"r": [
+[
+"Компания по сайту",
+"DPKGSOFT INTERNATIONAL LIMITED, Великобритания",
+"EZ Infrastructure Limited, страна на сайте не указана"
+],
+[
+"Серверы за рубежом",
+"Нидерланды, Финляндия, Германия",
+"Хельсинки, Стокгольм, Франкфурт, Амстердам, Варшава, Вена, Париж, Лондон, Шарлотт (США)"
+],
+[
+"Серверы в России",
+"Москва",
+"Москва, Санкт-Петербург"
+],
+[
+"Оплата",
+"МИР, Visa, MasterCard, СБП, PayPal",
+"[проверить на дату записи]"
+],
+[
+"Кабинет",
+"my.xorek.cloud, вход по логину, через Google или VK",
+"my.aeza.net"
+],
+[
+"Шифрование дисков",
+"На сайте не сказано",
+"На сайте не сказано"
+],
+[
+"Что ещё важно",
+"В оферте: данные клиента передаются по официальному запросу правоохранительных органов",
+"С 1 июля 2025 года Aeza Group в санкционном списке Минфина США"
+]
+]
+}
+},
+{
+"p": "Обе компании зарегистрированы не в России, а серверы есть и в России, и за рубежом. Поэтому важнее не где компания, а какую страну вы выберете при заказе."
+},
+{
+"note": "Цены, тарифы и список стран у хостингов меняются. Смотрите их на сайте в день заказа [проверить на дату записи]."
+},
+{
+"links": [
+"xorek",
+"xorekterms",
+"aeza"
+]
+}
+]
+},
+{
+"h": "Шифруются ли данные на сервере",
+"s": "Что защищено, а что нет — простыми словами",
+"c": [
+{
+"ul": [
+"<b>Связь защищена.</b> Всё, что идёт между вашим Терминалом и сервером, шифруется. Ключ из следующего шага как раз для этого",
+"<b>Диск сервера — считаем, что нет.</b> Ни Хорёк, ни AEZA не пишут, что шифруют диски. Технически хостинг может увидеть содержимое сервера",
+"<b>По запросу органов</b> хостинг передаёт данные клиента. У Хорька это прямо написано в оферте",
+"<b>Переписка с ботом в Telegram</b> идёт через серверы Telegram, это не секретный чат"
+]
+},
+{
+"p": "Есть и закон. С 1 июля 2025 года персональные данные россиян можно хранить только в базах на территории России (152-ФЗ). Наш сервер за рубежом, потому что иначе не заработает модель."
+},
+{
+"warn": "Отсюда главное правило: персональные данные клиентов и сотрудников, их документы и выписки на сервер помощника не кладём. В знания идут регламенты, шаблоны и ваши собственные тексты."
+}
+]
+},
+{
+"h": "Этап 1. Заказ сервера в Хорьке",
+"s": "По шагам, как я показываю на уроке",
+"c": [
+{
+"p": "Названия кнопок — как в кабинете на декабрь 2026. Хорёк может их поменять: ищите похожие [проверить на дату записи]."
 },
 {
 "steps": [
-"Регистрируетесь и пополняете баланс",
-"Раздел VPS → «Заказать», страна и тариф по таблице",
-"Система — Ubuntu LTS",
-"После оплаты в карточке сервера: IP-адрес, логин root, пароль и кнопка веб-консоли (VNC)",
-"IP и пароль сохраняете в менеджере паролей"
+"Откройте my.xorek.cloud и зарегистрируйтесь: почта и пароль или вход через Google или VK. Пароль сохраните в менеджере паролей",
+"Пополните баланс в разделе финансов. Сумму смотрите по тарифу на сайте",
+"Раздел виртуальных серверов → «Заказать»",
+"Страна — Нидерланды, Финляндия или Германия",
+"Тариф — не меньше 2 ядер, 4 ГБ памяти и 40 ГБ диска",
+"Система — Ubuntu, самая свежая версия в списке",
+"Подтвердите заказ и дождитесь, когда сервер станет активным. Обычно несколько минут",
+"Откройте карточку сервера: там IP-адрес, логин root и пароль. Данные для входа приходят и на почту",
+"IP и пароль сразу сохраните в менеджере паролей",
+"Найдите в карточке кнопку веб-консоли (VNC). Она понадобится только как запасной вход"
 ]
 },
 {
-"warn": "Пароль root не отправляем никому, в том числе ИИ-помощнику в чате. Лишние порты в панели не открываем."
+"links": [
+"xorekmy"
+]
+},
+{
+"reveal": {
+"q": "Если берёте AEZA",
+"a": "<ol><li>Откройте my.aeza.net и зарегистрируйтесь</li><li>Пополните баланс</li><li>Виртуальные серверы → «Купить»</li><li>Локация — Хельсинки, Стокгольм, Франкфурт или Амстердам</li><li>Тариф — не меньше 2 ядер и 4 ГБ памяти, система Ubuntu</li><li>После оплаты в карточке сервера: IP-адрес, логин root, пароль и кнопка веб-консоли (VNC)</li><li>IP и пароль — в менеджер паролей</li></ol>"
+}
+},
+{
+"warn": "Пароль root не отправляем никому, в том числе ИИ-помощнику в чате. Лишние порты в панели не открываем. Почту, баланс и оплату на экран не выводим, если записываете урок или показываете экран."
 }
 ]
 },
