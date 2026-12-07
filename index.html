@@ -310,7 +310,7 @@ const LESSONS = [
 ]
 },
 {
-"note": "Программировать не нужно. Вы копируете команды, вставляете их в терминал и читаете ответ. Где запускать каждую команду, написано над ней: «Компьютер», «Сервер» или «Компьютер → сервер»."
+"note": "Программировать не нужно. Вы копируете команды, вставляете их в терминал и читаете ответ. Где запускать каждую команду, написано над ней: «Где: Терминал на компьютере», «Где: Терминал, вы на сервере» и так далее. Подробно — в начале урока 4.2."
 }
 ]
 },
@@ -690,14 +690,14 @@ const LESSONS = [
 "IP сервера и пароль root",
 "Карточка сервера у хостинга",
 "Менеджер паролей",
-"IP — вместо SERVER_IP в командах. Пароль — только в веб-консоль хостинга",
+"IP — вместо SERVER_IP в командах. Пароль — один раз в Терминал, когда отправляете ключ на сервер",
 "4.2"
 ],
 [
 "SSH-ключ",
-"Команда ssh-keygen на компьютере",
-"Папка ~/.ssh на компьютере",
-"Публичную часть — в веб-консоль сервера",
+"Команда «создать ключ» в Терминале",
+"Папка .ssh на компьютере",
+"Публичную часть — на сервер командой «отправить ключ на сервер»",
 "4.2"
 ],
 [
@@ -830,6 +830,74 @@ const LESSONS = [
 "VPN — для входа в ChatGPT или Claude"
 ],
 "blocks": [
+{
+"h": "Два окна: Терминал и веб-консоль",
+"s": "Над каждой командой написано, где её запускать",
+"c": [
+{
+"p": "В этом уроке вам встретятся два «чёрных окна». Их легко спутать, поэтому сначала разберёмся, где какое."
+},
+{
+"table": {
+"h": [
+"",
+"Терминал",
+"Веб-консоль"
+],
+"r": [
+[
+"Где",
+"На вашем компьютере",
+"В браузере, в панели хостинга"
+],
+[
+"Как открыть",
+"Mac: Cmd + Пробел → напечатать «Терминал» → Enter. Windows: Пуск → напечатать «PowerShell» → Enter",
+"Панель хостинга → ваш сервер → кнопка «VNC» или «Консоль»"
+],
+[
+"Что это",
+"Командная строка вашего компьютера",
+"Экран самого сервера, открытый в браузере"
+],
+[
+"Когда нужен",
+"Почти всегда: все команды модуля",
+"Только запасной путь, если вход по ключу не получился"
+],
+[
+"Вставка текста",
+"Cmd + V на Mac, правая кнопка мыши в PowerShell",
+"Часто не принимает вставку или склеивает строки"
+]
+]
+}
+},
+{
+"p": "Над каждой командой на сайте стоит подпись «Где:»."
+},
+{
+"ul": [
+"<b>Где: Терминал на компьютере</b> — откройте Терминал и вставьте команду",
+"<b>Где: Терминал на компьютере → сервер</b> — тоже Терминал на компьютере, но команда сама сходит на сервер и вернёт ответ",
+"<b>Где: Терминал, вы на сервере</b> — сначала войдите на сервер командой ниже, потом вставляйте",
+"<b>Где: веб-консоль в панели хостинга</b> — только запасной путь"
+]
+},
+{
+"prompt": {
+"l": "Где: Терминал на компьютере · войти на сервер",
+"t": "ssh -i ~/.ssh/agent_key root@SERVER_IP"
+}
+},
+{
+"p": "Как понять, где вы сейчас: посмотрите на начало строки в Терминале. Там <code>root@</code> и имя сервера — вы на сервере. Там имя вашего компьютера — вы у себя. Выйти с сервера обратно — команда <code>exit</code>."
+},
+{
+"note": "Команду вставили — нажмите Enter. Пока команда работает, новую не вставляйте: дождитесь, когда снова появится строка для ввода."
+}
+]
+},
 {
 "h": "Бот в @BotFather",
 "s": "Сначала канал: имя и аватарка уже готовы",
@@ -1032,37 +1100,68 @@ const LESSONS = [
 },
 {
 "h": "Этап 1. Вход по ключу",
-"s": "Пароль больше не нужен",
+"s": "Всё в Терминале на компьютере, веб-консоль не нужна",
 "c": [
 {
-"p": "Ключ надёжнее пароля. Приватная часть остаётся на вашем компьютере, публичную кладём на сервер."
+"p": "Ключ надёжнее пароля. Он состоит из двух частей, как замок и ключ. Замок (публичная часть) ставим на сервер, ключ (приватная часть) остаётся у вас на компьютере. После этого сервер пускает вас без пароля."
+},
+{
+"steps": [
+"Откройте Терминал на компьютере. Как — в блоке «Два окна» выше",
+"Вставьте команду «создать ключ» для своей системы и нажмите Enter. Последней строкой появится длинная строка, она начинается с ssh-ed25519. Это замок, его можно показывать",
+"Вставьте команду «отправить ключ на сервер», заменив SERVER_IP на IP-адрес из карточки сервера",
+"Если Терминал спросит «Are you sure you want to continue connecting», напишите yes и нажмите Enter",
+"Терминал спросит пароль root. Скопируйте его из менеджера паролей, вставьте и нажмите Enter. Символы при вводе не видны, так и должно быть",
+"Вставьте команду проверки. Ответ root — ключ работает, пароль больше не нужен"
+]
+},
+{
+"tabs": {
+"Mac": "<p>Две команды ниже с пометкой «Mac». <code>ssh-copy-id</code> уже есть на Mac, ставить ничего не нужно.</p>",
+"Windows": "<p>Две команды ниже с пометкой «Windows», их вставляете в PowerShell. На вопрос о пароле для ключа (passphrase) дважды нажмите Enter: пароль ключу не нужен.</p>"
+}
 },
 {
 "prompt": {
-"l": "Компьютер · создать ключ",
+"l": "Где: Терминал на компьютере · создать ключ · Mac",
 "t": "ssh-keygen -t ed25519 -f ~/.ssh/agent_key -N \"\" -C \"agent-install\"\ncat ~/.ssh/agent_key.pub"
 }
 },
 {
-"p": "Откройте веб-консоль сервера в панели хостинга и войдите как root. Выполните одной строкой, вместо PUBLIC_KEY вставьте строку, которую показала команда cat:"
-},
-{
 "prompt": {
-"l": "Сервер · веб-консоль",
-"t": "mkdir -p ~/.ssh && echo \"PUBLIC_KEY\" >> ~/.ssh/authorized_keys && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys && echo OK"
+"l": "Где: Терминал на компьютере · создать ключ · Windows",
+"t": "ssh-keygen -t ed25519 -f \"$env:USERPROFILE\\.ssh\\agent_key\" -C \"agent-install\"\ntype \"$env:USERPROFILE\\.ssh\\agent_key.pub\""
 }
 },
 {
 "prompt": {
-"l": "Компьютер → сервер · проверка",
+"l": "Где: Терминал на компьютере → сервер · отправить ключ на сервер · Mac",
+"t": "ssh-copy-id -i ~/.ssh/agent_key.pub root@SERVER_IP"
+}
+},
+{
+"prompt": {
+"l": "Где: Терминал на компьютере → сервер · отправить ключ на сервер · Windows",
+"t": "type \"$env:USERPROFILE\\.ssh\\agent_key.pub\" | ssh root@SERVER_IP \"mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys && echo OK\""
+}
+},
+{
+"prompt": {
+"l": "Где: Терминал на компьютере → сервер · проверка",
 "t": "ssh -i ~/.ssh/agent_key root@SERVER_IP \"whoami\""
 }
 },
 {
-"p": "Ответ <code>root</code> — ключ работает. Слова заглавными латиницей (SERVER_IP, PUBLIC_KEY) заменяйте своими."
+"p": "Слова заглавными латиницей (SERVER_IP) заменяйте своими."
 },
 {
-"warn": "Веб-консоль склеивает многострочную вставку. У меня команды слипались в одну строку и «зависали». Вставляйте в консоль только однострочные команды, всё длинное — из обычного терминала по ssh."
+"warn": "Пароль root вводите сами, прямо в Терминал. Никому его не отправляйте, нейросети в чате тоже."
+},
+{
+"reveal": {
+"q": "Не получилось? Запасной путь через веб-консоль",
+"a": "<ol><li>В Терминале на компьютере выполните <code>cat ~/.ssh/agent_key.pub</code> и скопируйте строку, которая начинается с <code>ssh-ed25519</code></li><li>Откройте веб-консоль: панель хостинга → ваш сервер → «VNC» или «Консоль»</li><li>Логин <code>root</code>, затем пароль из карточки сервера (символы не видны)</li><li>Вставьте одной строкой, вместо PUBLIC_KEY — скопированная строка:<br><code>mkdir -p ~/.ssh &amp;&amp; echo \"PUBLIC_KEY\" &gt;&gt; ~/.ssh/authorized_keys &amp;&amp; chmod 700 ~/.ssh &amp;&amp; chmod 600 ~/.ssh/authorized_keys &amp;&amp; echo OK</code></li><li>Ответ OK — вернитесь в Терминал на компьютере и выполните проверку</li></ol>Веб-консоль часто не принимает вставку или склеивает строки. У меня так и было: команды слипались в одну строку и «зависали». Если вставка не работает, вернитесь к пути через Терминал: он надёжнее."
+}
 }
 ]
 },
@@ -1075,7 +1174,7 @@ const LESSONS = [
 },
 {
 "prompt": {
-"l": "Компьютер → сервер · осмотр",
+"l": "Где: Терминал на компьютере → сервер · осмотр",
 "t": "ssh -i ~/.ssh/agent_key root@SERVER_IP 'cat /etc/os-release | head -2; free -h; df -h /; ss -lntup; systemctl list-unit-files --type=service | grep -E \"docker|nginx|hermes\"'"
 }
 },
@@ -1095,11 +1194,11 @@ const LESSONS = [
 "note": "<b>Готово, если:</b> команда проверки версии отвечает, служба создана, но ещё не запущена. Запустим её в уроке 4.4, когда будут личность и Telegram."
 },
 {
-"p": "Hermes живёт на сервере под отдельным пользователем hermes без прав администратора. Ошибка агента не затронет систему целиком. Дальше работаем в ssh-сеансе: <code>ssh -i ~/.ssh/agent_key root@SERVER_IP</code>."
+"p": "Hermes живёт на сервере под отдельным пользователем hermes без прав администратора. Ошибка агента не затронет систему целиком. Дальше команды с пометкой «Где: Терминал, вы на сервере»: сначала войдите на сервер командой <code>ssh -i ~/.ssh/agent_key root@SERVER_IP</code>."
 },
 {
 "prompt": {
-"l": "Сервер · подготовка системы",
+"l": "Где: Терминал, вы на сервере · подготовка системы",
 "t": "apt-get update -y\napt-get install -y ca-certificates curl ffmpeg git jq python3 python3-pip python3-venv ripgrep rsync sudo\nadduser --disabled-password --gecos \"Hermes Agent\" hermes\nmkdir -p /srv/hermes/workspace\nchown -R hermes:hermes /srv/hermes\nchmod 750 /srv/hermes /srv/hermes/workspace"
 }
 },
@@ -1108,13 +1207,13 @@ const LESSONS = [
 },
 {
 "prompt": {
-"l": "Сервер · установка",
+"l": "Где: Терминал, вы на сервере · установка",
 "t": "curl --fail --location --proto '=https' --tlsv1.2 https://hermes-agent.nousresearch.com/install.sh -o /tmp/hermes-install.sh\nchmod +r /tmp/hermes-install.sh\nless /tmp/hermes-install.sh\ncd /tmp && sudo -u hermes -H bash /tmp/hermes-install.sh"
 }
 },
 {
 "prompt": {
-"l": "Сервер · проверка",
+"l": "Где: Терминал, вы на сервере · проверка",
 "t": "sudo -iu hermes bash -lc 'hermes --version'"
 }
 },
@@ -1123,7 +1222,7 @@ const LESSONS = [
 },
 {
 "prompt": {
-"l": "Сервер · служба",
+"l": "Где: Терминал, вы на сервере · служба",
 "t": "cat > /etc/systemd/system/hermes-gateway.service <<'UNIT'\n[Unit]\nDescription=Hermes Gateway\nAfter=network-online.target\nWants=network-online.target\n[Service]\nType=simple\nUser=hermes\nGroup=hermes\nWorkingDirectory=/srv/hermes/workspace\nExecStart=/home/hermes/.local/bin/hermes gateway run\nRestart=on-failure\nRestartSec=5\nNoNewPrivileges=true\nPrivateTmp=true\nProtectSystem=full\nProtectHome=read-only\nReadWritePaths=/home/hermes/.hermes /home/hermes/.local /home/hermes/.cache /srv/hermes/workspace\nProtectKernelTunables=true\nProtectControlGroups=true\nLockPersonality=true\nRestrictSUIDSGID=true\n[Install]\nWantedBy=multi-user.target\nUNIT\nsystemctl daemon-reload\nsystemctl enable hermes-gateway.service"
 }
 },
@@ -1152,19 +1251,19 @@ const LESSONS = [
 },
 {
 "prompt": {
-"l": "Компьютер → сервер · мастер модели",
+"l": "Где: Терминал на компьютере → сервер · мастер модели",
 "t": "ssh -t -i ~/.ssh/agent_key root@SERVER_IP \"sudo -iu hermes bash -lc 'hermes model'\""
 }
 },
 {
 "prompt": {
-"l": "Компьютер → сервер · Claude · ключ",
+"l": "Где: Терминал на компьютере → сервер · Claude · ключ",
 "t": "ssh -t -i ~/.ssh/agent_key root@SERVER_IP 'sudo -iu hermes bash -lc \"read -rsp \\\"Anthropic API key: \\\" k; echo; echo \\\"ANTHROPIC_API_KEY=\\$k\\\" >> ~/.hermes/.env; echo Saved.\"'"
 }
 },
 {
 "prompt": {
-"l": "Сервер · модель отвечает?",
+"l": "Где: Терминал, вы на сервере · модель отвечает?",
 "t": "sudo -iu hermes bash -lc 'hermes -z \"Ответь одним предложением: кто ты?\"'"
 }
 },
@@ -1186,7 +1285,7 @@ const LESSONS = [
 },
 {
 "prompt": {
-"l": "Компьютер → сервер · добавить резерв",
+"l": "Где: Терминал на компьютере → сервер · добавить резерв",
 "t": "ssh -t -i ~/.ssh/agent_key root@SERVER_IP \"sudo -iu hermes bash -lc 'hermes fallback add'\""
 }
 },
@@ -1195,7 +1294,7 @@ const LESSONS = [
 },
 {
 "prompt": {
-"l": "Сервер · список резервов",
+"l": "Где: Терминал, вы на сервере · список резервов",
 "t": "sudo -iu hermes bash -lc 'hermes fallback list'"
 }
 },
@@ -1223,7 +1322,7 @@ const LESSONS = [
 },
 {
 "prompt": {
-"l": "Сервер · быстрее и экономнее",
+"l": "Где: Терминал, вы на сервере · быстрее и экономнее",
 "t": "sudo -iu hermes bash -lc 'hermes config set agent.reasoning_effort low --force'\nsystemctl restart hermes-gateway.service"
 }
 },
@@ -1247,13 +1346,13 @@ const LESSONS = [
 },
 {
 "prompt": {
-"l": "Сервер · файрвол и защита от перебора",
+"l": "Где: Терминал, вы на сервере · файрвол и защита от перебора",
 "t": "apt-get install -y --no-install-recommends fail2ban ufw unattended-upgrades\nufw allow 22/tcp\nufw --force enable\nsystemctl enable --now fail2ban unattended-upgrades"
 }
 },
 {
 "prompt": {
-"l": "Сервер · вход только по ключу",
+"l": "Где: Терминал, вы на сервере · вход только по ключу",
 "t": "cat > /etc/ssh/sshd_config.d/10-agent-hardening.conf <<'CONF'\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\nPubkeyAuthentication yes\nMaxAuthTries 4\nCONF\nsshd -t && systemctl reload ssh\nsshd -T | grep -E '^(passwordauthentication|permitrootlogin|pubkeyauthentication)'"
 }
 },
@@ -1278,7 +1377,11 @@ const LESSONS = [
 "r": [
 [
 "Permission denied (publickey)",
-"Ключ не попал на сервер. Повторите вставку в веб-консоли"
+"Ключ не попал на сервер. Повторите команду «отправить ключ на сервер» или запасной путь через веб-консоль"
+],
+[
+"Терминал «завис» после пароля",
+"Символы пароля не видны — так и должно быть. Вставьте пароль и нажмите Enter"
 ],
 [
 "Login incorrect в веб-консоли",
@@ -1505,7 +1608,7 @@ const LESSONS = [
 },
 {
 "prompt": {
-"l": "Компьютер → сервер · загрузить папку",
+"l": "Где: Терминал на компьютере → сервер · загрузить папку",
 "t": "scp -r -i ~/.ssh/agent_key ./знания root@SERVER_IP:/tmp/znaniya\nssh -i ~/.ssh/agent_key root@SERVER_IP 'rm -rf /srv/hermes/workspace/знания && mv /tmp/znaniya /srv/hermes/workspace/знания && chown -R hermes:hermes /srv/hermes/workspace/знания && ls /srv/hermes/workspace/знания'"
 }
 },
@@ -1523,13 +1626,13 @@ const LESSONS = [
 "c": [
 {
 "prompt": {
-"l": "Компьютер → сервер · SOUL.md и AGENTS.md",
+"l": "Где: Терминал на компьютере → сервер · SOUL.md и AGENTS.md",
 "t": "scp -i ~/.ssh/agent_key SOUL.md root@SERVER_IP:/home/hermes/.hermes/SOUL.md\nscp -i ~/.ssh/agent_key AGENTS.md root@SERVER_IP:/srv/hermes/workspace/AGENTS.md\nssh -i ~/.ssh/agent_key root@SERVER_IP 'chown hermes:hermes /home/hermes/.hermes/SOUL.md /srv/hermes/workspace/AGENTS.md && sudo -iu hermes bash -lc \"cd /srv/hermes/workspace && hermes -z \\\"Кто ты, для кого работаешь и что делаешь только с подтверждением?\\\"\"'"
 }
 },
 {
 "prompt": {
-"l": "Компьютер → сервер · вопрос по регламенту",
+"l": "Где: Терминал на компьютере → сервер · вопрос по регламенту",
 "t": "ssh -i ~/.ssh/agent_key root@SERVER_IP 'sudo -iu hermes bash -lc \"cd /srv/hermes/workspace && hermes -z \\\"До какого числа клиент сдаёт первичку за месяц? Укажи источник.\\\"\"'"
 }
 },
@@ -1614,7 +1717,7 @@ const LESSONS = [
 "c": [
 {
 "prompt": {
-"l": "Компьютер → сервер · мастер Telegram",
+"l": "Где: Терминал на компьютере → сервер · мастер Telegram",
 "t": "ssh -t -i ~/.ssh/agent_key root@SERVER_IP \"sudo -iu hermes bash -lc 'hermes gateway setup'\""
 }
 },
@@ -1632,13 +1735,13 @@ const LESSONS = [
 },
 {
 "prompt": {
-"l": "Сервер · пакет Telegram",
+"l": "Где: Терминал, вы на сервере · пакет Telegram",
 "t": "sudo -iu hermes bash -lc '~/.hermes/bin/uv pip install --python ~/.hermes/hermes-agent/venv/bin/python python-telegram-bot'"
 }
 },
 {
 "prompt": {
-"l": "Сервер · запуск и журнал",
+"l": "Где: Терминал, вы на сервере · запуск и журнал",
 "t": "systemctl enable --now hermes-gateway.service\njournalctl -u hermes-gateway.service -n 30 --no-pager"
 }
 },
@@ -1713,7 +1816,7 @@ const LESSONS = [
 },
 {
 "prompt": {
-"l": "Сервер · тихий режим",
+"l": "Где: Терминал, вы на сервере · тихий режим",
 "t": "sudo -iu hermes bash -lc '\nhermes config set display.platforms.telegram.tool_progress off\nhermes config set display.memory_notifications off\nhermes config set streaming.enabled false\nhermes config set platforms.telegram.gateway_restart_notification false\nhermes config set telegram.reactions true\nhermes config set display.show_reasoning false --force\nhermes config set display.busy_input_mode steer --force\nhermes config set display.busy_steer_ack_enabled false --force\nhermes config set stt.echo_transcripts false\n'\nsystemctl restart hermes-gateway.service"
 }
 },
@@ -1811,7 +1914,7 @@ const LESSONS = [
 "c": [
 {
 "prompt": {
-"l": "Сервер · распознавание речи",
+"l": "Где: Терминал, вы на сервере · распознавание речи",
 "t": "sudo -iu hermes bash -lc '\nhermes config set stt.enabled true\nhermes config set stt.provider local --force\nhermes config set stt.language ru\nhermes config set stt.local.model small\nhermes config set stt.echo_transcripts false\n~/.hermes/bin/uv pip install --python ~/.hermes/hermes-agent/venv/bin/python faster-whisper\n'\nsystemctl restart hermes-gateway.service"
 }
 },
@@ -1853,7 +1956,7 @@ const LESSONS = [
 },
 {
 "prompt": {
-"l": "Сервер · голос Microsoft",
+"l": "Где: Терминал, вы на сервере · голос Microsoft",
 "t": "sudo -iu hermes bash -lc 'hermes config set tts.provider edge --force; hermes config set tts.edge.voice ru-RU-SvetlanaNeural'\nsystemctl restart hermes-gateway.service"
 }
 },
@@ -1886,13 +1989,13 @@ const LESSONS = [
 },
 {
 "prompt": {
-"l": "Компьютер → сервер · ключ ElevenLabs",
+"l": "Где: Терминал на компьютере → сервер · ключ ElevenLabs",
 "t": "ssh -t -i ~/.ssh/agent_key root@SERVER_IP 'sudo -iu hermes bash -lc \"read -rsp \\\"ElevenLabs API key: \\\" k; echo; echo \\\"ELEVENLABS_API_KEY=\\$k\\\" >> ~/.hermes/.env; echo Saved.\"'"
 }
 },
 {
 "prompt": {
-"l": "Сервер · голос ElevenLabs",
+"l": "Где: Терминал, вы на сервере · голос ElevenLabs",
 "t": "sudo -iu hermes bash -lc 'hermes config set tts.provider elevenlabs --force; hermes config set tts.elevenlabs.voice_id VOICE_ID'\nsystemctl restart hermes-gateway.service\nsudo -iu hermes bash -lc 'cd /srv/hermes/workspace && hermes -z \"Ответь голосом: привет\"'"
 }
 },
@@ -1966,7 +2069,7 @@ const LESSONS = [
 },
 {
 "prompt": {
-"l": "Сервер · если фото не доходят до модели",
+"l": "Где: Терминал, вы на сервере · если фото не доходят до модели",
 "t": "sudo -iu hermes bash -lc 'hermes config set agent.image_input_mode auto --force'\nsystemctl restart hermes-gateway.service"
 }
 },
@@ -2100,7 +2203,7 @@ const LESSONS = [
 "c": [
 {
 "prompt": {
-"l": "Компьютер → сервер · установить навык",
+"l": "Где: Терминал на компьютере → сервер · установить навык",
 "t": "scp -r -i ~/.ssh/agent_key ./zadachi-iz-soobshcheniya root@SERVER_IP:/tmp/zadachi-iz-soobshcheniya\nssh -i ~/.ssh/agent_key root@SERVER_IP 'mkdir -p /home/hermes/.hermes/skills && rm -rf /home/hermes/.hermes/skills/zadachi-iz-soobshcheniya && mv /tmp/zadachi-iz-soobshcheniya /home/hermes/.hermes/skills/ && chown -R hermes:hermes /home/hermes/.hermes/skills/zadachi-iz-soobshcheniya && systemctl restart hermes-gateway.service'"
 }
 },
@@ -2136,7 +2239,7 @@ const LESSONS = [
 },
 {
 "prompt": {
-"l": "Компьютер · проверка чужого архива",
+"l": "Где: Терминал на компьютере · проверка чужого архива",
 "t": "grep -rniE \"http|api[_-]?key|token|curl |bash |secret\" ./zadachi-iz-soobshcheniya"
 }
 },
@@ -2364,13 +2467,13 @@ const LESSONS = [
 },
 {
 "prompt": {
-"l": "Сервер · состояние",
+"l": "Где: Терминал, вы на сервере · состояние",
 "t": "systemctl status hermes-gateway.service --no-pager\njournalctl -u hermes-gateway.service -n 50 --no-pager\nfree -h; df -h /"
 }
 },
 {
 "prompt": {
-"l": "Сервер · перезапуск",
+"l": "Где: Терминал, вы на сервере · перезапуск",
 "t": "systemctl restart hermes-gateway.service"
 }
 }
