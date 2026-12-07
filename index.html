@@ -1,0 +1,2540 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>AI-АГЕНТЫ для учеников</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* Макет: журнальный учебник ТАТЕВ — слева оглавление с прогрессом, справа урок из раскрывающихся блоков,
+   промпты на графите, кнопки на официальные сайты. Сознательно один светлый образ — фирменная бумага. */
+:root{
+  --milk:#F4EEE9; --paper:#FBF8F5; --band:#E9DFD6; --ink:#2E2A28; --muted:#6B625C;
+  --line:rgba(46,42,40,.16); --terra:#C56245; --terra-deep:#A64D34; --terra-soft:rgba(197,98,69,.10); --terra-light:#EBA88C;
+  --blue:#7FAEC6; --blue-soft:rgba(127,174,198,.22); --code-fg:#F4EEE9; --white:#FFFDFB;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:"Manrope","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--milk);color:var(--ink);font:400 17px/1.6 var(--sans);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 70px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--milk)}
+a{color:var(--ink);text-decoration-color:var(--terra);text-decoration-thickness:2px;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--terra);outline-offset:3px}
+p{margin:0;text-wrap:pretty}
+h1,h2,h3{text-wrap:balance;margin:0}
+.wrap{max-width:1180px;margin:0 auto}
+
+.run{display:flex;flex-wrap:wrap;gap:6px 24px;padding-block:22px 14px;border-bottom:1px solid var(--line);font-size:.75rem}
+.run strong{letter-spacing:.12em;text-transform:uppercase}
+.run span{color:var(--muted)}
+
+/* обложка модуля */
+.cover{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:28px 56px;align-items:end;padding-block:clamp(28px,6vw,64px) 34px;border-bottom:1px solid var(--line)}
+.rubrics{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.rubric{padding:6px 12px;font:800 .72rem/1 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.rubric.t{background:var(--terra);color:var(--milk)}
+.rubric.b{background:var(--blue);color:var(--ink)}
+.cover h1{font:600 clamp(2.8rem,7vw,5rem)/1 var(--serif);letter-spacing:-.01em;margin-bottom:16px}
+.cover h1 em,.lh h2 em{font-style:italic;color:var(--terra)}
+.lede{font-size:1.15rem;line-height:1.5;max-width:36em}
+.meter{display:grid;gap:10px;padding:20px 22px;background:var(--white);border-top:2px solid var(--ink)}
+.meter b{font:600 2.6rem/1 var(--serif);color:var(--terra);font-variant-numeric:lining-nums}
+.meter span{font-size:.85rem;color:var(--muted)}
+.mbar{height:8px;background:var(--band);overflow:hidden}
+.mbar i{display:block;height:100%;width:0;background:var(--terra);transition:width .8s cubic-bezier(.22,1,.36,1)}
+.dates{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.85rem}
+.dates b{font:inherit;font-weight:800;color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:44px;align-items:start;margin-top:30px}
+.grid>*{min-width:0}
+
+/* оглавление */
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);display:flex;flex-direction:column}
+nav.toc .sep{font:800 .66rem/1.3 var(--sans);text-transform:uppercase;letter-spacing:.16em;color:var(--muted);padding:16px 0 6px}
+nav.toc .sep:first-child{padding-top:0}
+nav.toc button{display:grid;grid-template-columns:46px 1fr 20px;gap:6px;align-items:baseline;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:11px 0}
+nav.toc .no{font:800 1.05rem/1 var(--sans);color:var(--terra);font-variant-numeric:tabular-nums}
+nav.toc .nm{font-size:.9rem;font-weight:600;line-height:1.3}
+nav.toc .ok{width:16px;height:16px;border:1.5px solid var(--line);align-self:center;display:grid;place-content:center}
+nav.toc .ok.on{background:var(--terra);border-color:var(--terra)}
+nav.toc .ok.on::after{content:"";width:8px;height:5px;border:solid var(--milk);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
+nav.toc button:hover .nm{color:var(--terra)}
+nav.toc button[aria-current="true"] .nm{color:var(--terra);font-weight:800}
+nav.toc button[aria-current="true"]{box-shadow:inset 3px 0 0 var(--terra);padding-left:10px}
+
+/* урок */
+main{min-width:0}
+.lh{display:grid;gap:14px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.lh h2{font:600 clamp(2.2rem,5vw,3.6rem)/1.02 var(--serif)}
+.can{background:var(--blue-soft);padding:14px 18px;font-size:1rem;max-width:44em}
+.can b{font-weight:800}
+.need{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;color:var(--muted)}
+.chip{font:600 .78rem var(--mono);background:var(--band);color:var(--ink);padding:3px 9px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tbtn{border:1px solid var(--ink);background:transparent;padding:8px 14px;font:700 .82rem var(--sans);min-height:38px}
+.tbtn:hover{background:var(--band)}
+
+/* блоки урока */
+.blocks{display:grid;margin-top:6px}
+.blk{border-bottom:1px solid var(--line);animation:rise .6s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 70ms)}
+@keyframes rise{from{transform:translateY(14px)}to{transform:none}}
+.bh{width:100%;display:grid;grid-template-columns:76px minmax(0,1fr) 32px;gap:14px;align-items:center;border:0;background:none;text-align:left;padding:22px 0}
+.bh .bn{font:800 2.1rem/1 var(--sans);color:var(--terra);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.bh h3{font:600 clamp(1.45rem,2.6vw,1.9rem)/1.15 var(--serif)}
+.bh small{display:block;font:500 .85rem/1.4 var(--sans);color:var(--muted);margin-top:4px}
+.bh .pm{width:30px;height:30px;border:1.5px solid var(--ink);position:relative;transition:background .2s,transform .3s}
+.bh .pm::before,.bh .pm::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;background:var(--ink);transform:translate(-50%,-50%)}
+.bh .pm::after{transform:translate(-50%,-50%) rotate(90deg);transition:transform .3s}
+.blk.open .pm{background:var(--terra);border-color:var(--terra);transform:rotate(180deg)}
+.blk.open .pm::before,.blk.open .pm::after{background:var(--milk)}
+.blk.open .pm::after{transform:translate(-50%,-50%) rotate(0)}
+.bh:hover h3{color:var(--terra)}
+.bb{display:grid;gap:16px;padding:0 0 28px 90px}
+.blk:not(.open) .bb{display:none}
+.blk.open .bb>*{animation:fadein .45s ease both}
+@keyframes fadein{from{transform:translateY(6px)}to{transform:none}}
+.bb p{max-width:66ch}
+.bb ul{margin:0;padding-left:0;list-style:none;display:grid;gap:8px;max-width:66ch}
+.bb ul li{position:relative;padding-left:22px}
+.bb ul li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;background:var(--terra)}
+ol.steps{list-style:none;counter-reset:f;margin:0;padding:0;max-width:70ch}
+ol.steps li{counter-increment:f;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(f,decimal-leading-zero);font:800 1rem/1.6 var(--sans);color:var(--terra)}
+.quote{font:italic 600 clamp(1.4rem,2.6vw,1.9rem)/1.25 var(--serif);border-left:3px solid var(--terra);padding-left:16px;max-width:30em}
+
+/* карточки сервисов */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
+.card{background:var(--white);border-top:2px solid var(--ink);padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 26px -18px rgba(46,42,40,.45)}
+.card.t{border-top-color:var(--terra)} .card.b{border-top-color:var(--blue)}
+.card h4{margin:0;font:700 1.05rem/1.3 var(--sans)}
+.card p{font-size:.94rem;color:var(--muted)}
+.tag{align-self:flex-start;font:800 .66rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:5px 8px;background:var(--band)}
+.tag.ok{background:var(--blue);color:var(--ink)} .tag.vpn{background:var(--terra);color:var(--milk)}
+.go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font:800 .82rem var(--sans);text-decoration:none;border:1px solid var(--ink);padding:8px 12px;transition:background .2s,color .2s}
+.go::after{content:"↗";transition:transform .2s}
+.go:hover{background:var(--ink);color:var(--milk)}
+.go:hover::after{transform:translate(2px,-2px)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+
+/* вкладки */
+.tabs{border-top:1px solid var(--ink)}
+.tabs .tl{display:flex;flex-wrap:wrap;gap:0 4px;border-bottom:1px solid var(--line)}
+.tabs .tl button{border:0;background:none;padding:10px 12px 8px;font:800 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:3px solid transparent;transition:color .2s,border-color .2s}
+.tabs .tl button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--terra)}
+.tabs .tp{padding:12px 0 0;display:grid;gap:8px}
+.tabs .tp ol{margin:0;padding-left:1.3em;display:grid;gap:4px}
+
+/* промпт */
+.prompt{background:var(--ink);color:var(--code-fg);max-width:780px}
+.prompt .ph{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-bottom:1px solid rgba(244,238,233,.14)}
+.prompt .ph span{font:800 .7rem/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;background:var(--blue);color:var(--ink)}
+.prompt .ph span.t{background:var(--terra);color:var(--milk)}
+.prompt .ph button{font:700 .82rem var(--sans);color:var(--code-fg);background:transparent;border:1px solid rgba(244,238,233,.45);padding:7px 14px;min-height:38px;transition:background .2s}
+.prompt .ph button:hover{background:rgba(244,238,233,.12)}
+.prompt .ph button.done{background:var(--terra);border-color:var(--terra)}
+.prompt pre{margin:0;padding:14px 16px 18px;white-space:pre-wrap;overflow-wrap:anywhere;font:.86rem/1.6 var(--mono)}
+
+/* заметки */
+.note{background:var(--blue-soft);padding:14px 18px;max-width:72ch}
+.note.t{background:var(--terra-soft)}
+.note .nl{display:flex;align-items:center;gap:9px;font:800 .72rem/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.note .nl::before{content:"";width:9px;height:9px;background:var(--blue)}
+.note.t .nl::before{background:var(--terra)}
+
+/* показать ответ */
+.reveal{border:1px dashed var(--ink);padding:14px 18px;max-width:72ch}
+.reveal button{border:0;background:none;padding:0;font:800 .82rem var(--sans);letter-spacing:.06em;color:var(--terra);text-decoration:underline;text-underline-offset:3px}
+.reveal .ans{margin-top:10px;animation:fadein .4s ease both}
+
+/* таблицы */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem;min-width:520px}
+th{text-align:left;font:800 .7rem/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:10px 14px 10px 0;border-bottom:2px solid var(--ink)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700}
+.tree{font:.88rem/1.75 var(--mono);background:var(--white);border:1px solid var(--line);padding:12px 16px;overflow-x:auto;white-space:pre}
+.tree b{color:var(--terra)}
+code{font-family:var(--mono);font-size:.9em;background:rgba(46,42,40,.07);padding:1px 5px;border-radius:3px}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.split>div{padding:12px 18px 14px 0;min-width:0}
+.split>div+div{border-left:1px solid var(--line);padding-left:18px}
+.split .sl{font:800 .72rem var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--terra);margin-bottom:8px}
+.split .sl.no{color:var(--muted)}
+.flowline{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.flowline span{background:var(--white);border:1.5px solid var(--ink);padding:8px 12px;font-weight:700;font-size:.92rem}
+.flowline span.acc{background:var(--terra);border-color:var(--terra);color:var(--milk)}
+.flowline i{font-style:normal;color:var(--terra);font-weight:800}
+
+/* задание */
+.hw{margin-top:26px;background:var(--white);border-top:2px solid var(--ink);padding:22px 24px 24px;display:grid;gap:14px}
+.hw h3{font:600 1.8rem/1.1 var(--serif)}
+.hw h3 em{color:var(--terra)}
+.check{list-style:none;padding:0;margin:0;display:grid}
+.check li{border-top:1px solid var(--line)}
+.check label{display:flex;gap:14px;align-items:flex-start;padding:11px 0;cursor:pointer}
+.check input{appearance:none;flex:none;width:22px;height:22px;border:1.5px solid var(--ink);margin:2px 0 0;display:grid;place-content:center;cursor:pointer;background:transparent;transition:background .2s}
+.check input:checked{background:var(--terra);border-color:var(--terra)}
+.check input:checked::after{content:"";width:10px;height:6px;border:solid var(--milk);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.check input:checked+span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--terra)}
+.donebox{border-left:3px solid var(--terra);padding-left:14px}
+.donebox b{color:var(--terra)}
+.finish{justify-self:start;display:inline-flex;align-items:center;gap:10px;border:0;background:var(--terra);color:var(--milk);padding:12px 18px;font:800 .9rem var(--sans);transition:transform .2s,background .2s}
+.finish:hover{transform:translateY(-2px)}
+.finish.on{background:var(--ink)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:24px;padding-top:18px;border-top:2px solid var(--ink);flex-wrap:wrap}
+.btn{border:1px solid var(--ink);background:transparent;padding:10px 16px;font:700 .88rem var(--sans);min-height:42px}
+.btn.primary{background:var(--terra);border-color:var(--terra);color:var(--milk)}
+.btn:hover{transform:translateY(-1px)}
+
+.final{margin-top:40px;padding:clamp(22px,4vw,40px);background:var(--white);border-top:2px solid var(--ink);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:22px;align-items:end}
+.sig{font:italic 600 2rem/1.1 var(--serif);color:var(--terra)}
+.final p{color:var(--muted);font-size:.95rem}
+.final img{display:block;width:min(100%,220px);height:auto;justify-self:end}
+
+@media (max-width:960px){
+  .cover,.final{grid-template-columns:1fr}
+  .final img{justify-self:start}
+  .grid{grid-template-columns:1fr;gap:18px}
+  nav.toc{position:static;flex-direction:row;overflow-x:auto;gap:14px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  nav.toc .sep{display:none}
+  nav.toc button{min-width:200px;border-top:0;grid-template-columns:38px minmax(0,1fr) 18px}
+  nav.toc button[aria-current="true"]{box-shadow:inset 0 -3px 0 var(--terra);padding-left:0}
+  .bh{grid-template-columns:52px minmax(0,1fr) 32px}
+  .bb{padding-left:0}
+  .split{grid-template-columns:1fr}
+  .split>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>body{margin:0}</style>
+</head>
+<body>
+
+
+<div class="wrap" lang="ru">
+  <div class="run"><strong>ТАТЕВ · AI Мастерская</strong><span>Курс «ИИ для бухгалтера» · материалы модуля 4</span></div>
+
+  <header class="cover">
+    <div>
+      <div class="rubrics"><span class="rubric t">Модуль 4</span><span class="rubric b">8 уроков · 3 ч 45 мин</span></div>
+      <h1>AI-<em>АГЕНТЫ</em></h1>
+      <p class="lede">Свой помощник в Telegram по вашим регламентам: сервер, агент Hermes, модель ChatGPT или Claude, личность и знания, голос, фото, навыки и итоговая проверка. Иду по тому пути, по которому собирала своего ассистента Ноя.</p>
+    </div>
+    <div class="meter" aria-live="polite">
+      <b id="mCount">0 из 8</b><span>уроков отмечено пройденными</span>
+      <div class="mbar"><i id="mBar"></i></div>
+      <div class="dates"><span><b>Пт 11.12</b> разбор модуля 4</span><span><b>Домашние</b> задания</span></div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <nav class="toc" id="toc" aria-label="Уроки модуля"></nav>
+    <main id="main"></main>
+  </div>
+
+  <section class="final">
+    <div><p class="sig">Татев Багрян</p><p>Налоговый консультант, эксперт по ИИ и автоматизации бухгалтерского бизнеса. Видео уроков — на платформе курса, здесь — команды, файлы и проверки к ним.</p></div>
+    <img src="logo.png" alt="Логотип ТАТЕВ, бухгалтерское агентство" width="600" height="399">
+  </section>
+</div>
+
+<script>
+const P = {};
+const L = {"aeza": {"t": "aeza.net", "u": "https://aeza.net"}, "timeweb": {"t": "timeweb.cloud", "u": "https://timeweb.cloud"}, "selectel": {"t": "selectel.ru", "u": "https://selectel.ru"}, "hermes": {"t": "Hermes — документация", "u": "https://hermes-agent.nousresearch.com/docs"}, "hermesprov": {"t": "Hermes — подключение моделей", "u": "https://hermes-agent.nousresearch.com/docs/integrations/providers"}, "hermestg": {"t": "Hermes — Telegram", "u": "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram"}, "hermesskills": {"t": "Hermes — навыки", "u": "https://hermes-agent.nousresearch.com/docs/user-guide/features/skills"}, "hermesvision": {"t": "Hermes — картинки", "u": "https://hermes-agent.nousresearch.com/docs/user-guide/features/vision"}, "hermesfb": {"t": "Hermes — резервная модель", "u": "https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers"}, "chatgpt": {"t": "chatgpt.com", "u": "https://chatgpt.com"}, "claude": {"t": "claude.ai", "u": "https://claude.ai"}, "console": {"t": "console.anthropic.com", "u": "https://console.anthropic.com"}, "nous": {"t": "portal.nousresearch.com", "u": "https://portal.nousresearch.com"}, "botfather": {"t": "@BotFather", "u": "https://t.me/BotFather"}, "userinfo": {"t": "@userinfobot", "u": "https://t.me/userinfobot"}, "el": {"t": "elevenlabs.io", "u": "https://elevenlabs.io"}, "elkeys": {"t": "Ключи ElevenLabs", "u": "https://elevenlabs.io/app/settings/api-keys"}, "whisper": {"t": "faster-whisper на GitHub", "u": "https://github.com/SYSTRAN/faster-whisper"}, "ubuntu": {"t": "ubuntu.com", "u": "https://ubuntu.com"}};
+const LESSONS = [
+{
+"id": "l1",
+"no": "4.1",
+"block": "Основа",
+"title": "Задача и безопасность агента",
+"can": "в отдельном чате с ChatGPT или Claude собрать ТЗ ассистента бухгалтера и его паспорт, отвечая на вопросы нейросети, придумать имя и аватарку, записать границы и заранее понять, где понадобятся VPN и оплата.",
+"need": [
+"ChatGPT или Claude, с VPN",
+"Менеджер паролей или защищённая заметка",
+"Папка «Мой помощник» на компьютере"
+],
+"blocks": [
+{
+"h": "Чат и агент — в чём разница",
+"s": "Агент живёт на сервере и работает, пока вы спите",
+"c": [
+{
+"p": "Чат отвечает, когда вы его открыли. Закрыли вкладку — разговор кончился. Агент живёт на своём сервере круглосуточно: принимает сообщения в Telegram, помнит договорённости, читает ваши файлы и работает по вашим правилам."
+},
+{
+"flow": [
+"Вы пишете в Telegram",
+"Агент Hermes на сервере",
+"Модель: ChatGPT или Claude",
+"Ответ в Telegram"
+]
+},
+{
+"cards": [
+{
+"k": "t",
+"tag": "ok",
+"tg": "Дом",
+"h": "Сервер",
+"p": "Компьютер в интернете, который не выключается. Агент живёт на нём."
+},
+{
+"k": "t",
+"tag": "ok",
+"tg": "Мозг",
+"h": "Модель",
+"p": "ChatGPT или Claude. Читает сообщение и пишет ответ."
+},
+{
+"k": "b",
+"tag": "ok",
+"tg": "Канал",
+"h": "Telegram",
+"p": "Бот, через которого вы и сотрудники пишете агенту."
+},
+{
+"k": "b",
+"tag": "ok",
+"tg": "Знания",
+"h": "Файлы",
+"p": "Личность, правила, регламенты и навыки. Делают агента вашим."
+}
+]
+},
+{
+"note": "Программировать не нужно. Вы копируете команды, вставляете их в терминал и читаете ответ. Где запускать каждую команду, написано над ней: «Компьютер», «Сервер» или «Компьютер → сервер»."
+}
+]
+},
+{
+"h": "Маршрут с нуля",
+"s": "21 шаг по порядку — от ТЗ до работающего помощника",
+"c": [
+{
+"p": "Идите строго по порядку: каждый шаг опирается на предыдущий. Номер урока указан в конце строки."
+},
+{
+"steps": [
+"Новый чат в ChatGPT или Claude: ИИ задаёт вопросы и собирает ТЗ — 4.1",
+"Паспорт помощника: снова вопросы, одна первая задача — 4.1",
+"Интервью о характере и выбор концепции — 4.1",
+"Аватарка: промпт арт-директора, проверка 40×40 — 4.1",
+"Системный промпт из паспорта и характера — 4.1",
+"Границы «сам / только с ок» и место для секретов — 4.1",
+"Бот в @BotFather: имя, адрес, токен — в менеджер паролей, аватарка, описание — 4.2",
+"Свой числовой ID в @userinfobot — 4.2",
+"Этап 1. Сервер, вход по ключу и осмотр — 4.2",
+"Этап 2. Установка Hermes и служба — 4.2",
+"Этап 3. Модель: ChatGPT по подписке или Claude по ключу, резерв — 4.2",
+"Этап 8 сразу: защита сервера — 4.2",
+"Этап 4. Личность: системный промпт → SOUL.md и AGENTS.md — 4.3",
+"«Чтобы знал всё обо мне»: сайт, услуги, тон — 4.3",
+"Знания: регламенты и оглавление на сервер, проверка источника — 4.3",
+"Этап 6. Токен и ID — в мастер Telegram, допуск, тихий режим, 👀 — 4.4",
+"Этап 5. Голосовые на сервере и ответ голосом — 4.5",
+"Фото документа и скриншот — 4.6",
+"Навык «Задачи из сообщения», чужие навыки, навык копирайтера — 4.7",
+"Этап 7. Приёмка из 8 проверок — 4.8",
+"10 проверочных сценариев и памятка — 4.8"
+]
+}
+]
+},
+{
+"h": "Как я собирала своего Ноя",
+"s": "Тот же путь вы пройдёте в этом модуле",
+"c": [
+{
+"p": "Моего ассистента зовут Ной. Он живёт на сервере в Германии, отвечает в Telegram на текст и голосовые, знает моё агентство и каждое утро присылает газету. Первую версию я собрала в сентябре за два дня. Почти всё время ушло на ошибки, и все они разобраны в этом модуле."
+},
+{
+"table": {
+"h": [
+"Когда",
+"Что сделала",
+"Урок"
+],
+"r": [
+[
+"День 1, утро",
+"В чате с ИИ: интервью, моё ТЗ, паспорт агента",
+"4.1"
+],
+[
+"День 1, утро",
+"Интервью о характере, пять концепций и аватарок, выбрала сокола",
+"4.1"
+],
+[
+"День 1, утро",
+"Системный промпт из паспорта и характера",
+"4.1"
+],
+[
+"День 1",
+"Установка через Claude по готовому комплекту: сервер, Hermes, модель ChatGPT",
+"4.2"
+],
+[
+"День 1",
+"Голосовые распознаются прямо на сервере",
+"4.5"
+],
+[
+"День 1",
+"Подключила Telegram-бота",
+"4.4"
+],
+[
+"День 1, вечер",
+"Личность и знания: «почему Ной не знает моё агентство?»",
+"4.3"
+],
+[
+"День 1, вечер",
+"Навык копирайтера по моим текстам",
+"4.7"
+],
+[
+"День 2",
+"Тихий режим, скорость, голос для ответов",
+"4.4, 4.5"
+],
+[
+"Потом",
+"Резерв модели, защита сервера, камера",
+"4.2, 4.6"
+]
+]
+}
+},
+{
+"note": "Бот у меня к тому дню уже был, поэтому я подключала готовый. Вам советую создать бота сразу после паспорта: имя и аватарка будут под рукой. Так и выстроен маршрут."
+},
+{
+"quote": "Агент знает только то, что вы ему дали."
+}
+]
+},
+{
+"h": "Шаг 1. ТЗ ассистента бухгалтера",
+"s": "ИИ задаёт вопросы и сам собирает ТЗ",
+"c": [
+{
+"p": "ТЗ — это описание: кто вы, что должен делать помощник, что вы ему делегируете и чего он не делает. Заполнять его вручную не нужно. Нейросеть расспросит вас и соберёт ТЗ сама. Я начинала с большого промпта «ИИ-ассистент руководителя бухгалтерского агентства» на несколько страниц. Для первого помощника хватит короткого ТЗ."
+},
+{
+"steps": [
+"Включите VPN и откройте ChatGPT или Claude",
+"Начните новый чат и назовите его «Мой помощник — ТЗ и паспорт». В нём будем работать весь урок, а в уроке 4.3 вернёмся сюда же",
+"Вставьте промпт «ТЗ для ассистента»",
+"Отвечайте своими словами, по 2–3 вопроса за раз. Не знаете, что делегировать, — нейросеть предложит варианты, выберите подходящие",
+"Прочитайте пересказ и поправьте, если что-то понято не так",
+"Получите ТЗ и сохраните его файлом «ТЗ.md» в папку «Мой помощник»"
+]
+},
+{
+"prompt": {
+"l": "Промпт · ТЗ для ассистента",
+"t": "Помоги мне создать ТЗ для ИИ-ассистента бухгалтера. Задай мне вопросы, по 2–3 за раз, и жди моих ответов.\nВыясни:\n– кто я и с кем работаю: роль, клиенты, команда;\n– что каждый день отнимает больше всего времени и повторяется;\n– что из этого я хочу делегировать ассистенту, а что оставить себе;\n– чем ещё он может помочь: ответы сотрудникам по регламентам, разбор переписки в задачи, черновики писем, напоминания;\n– что ему нельзя делать без моего «ок»;\n– какие у меня есть материалы: регламенты, прайс, шаблоны;\n– кто будет ему писать.\nЕсли я не знаю, что делегировать, предложи варианты из работы бухгалтера, а я выберу.\nПотом кратко перескажи, что понял, и дождись моих правок.\nВ конце собери ТЗ по разделам: кто я, зачем мне ассистент, роль, что делает, что не делает, материалы, кто пишет, как проверю.\nНичего не придумывай. Данные клиентов не спрашивай."
+}
+},
+{
+"reveal": {
+"q": "Показать, что должно получиться",
+"a": "<pre style=\"white-space:pre-wrap;margin:0\"># ТЗ: ИИ-ассистент бухгалтера\n\n## Кто я\n[имя], [роль: бухгалтер, главный бухгалтер, руководитель бухгалтерского агентства].\nРаботаю с [например: ИП и ООО на УСН и ОСНО]. Команда: [сколько человек или «работаю одна»].\n\n## Зачем мне ассистент\n[что отнимает время каждый день: одни и те же вопросы сотрудников, разбор переписки, черновики ответов]\n\n## Роль ассистента\nПомощник бухгалтера в Telegram. Работает по моим регламентам, прайсу и частым вопросам. Отвечает коротко, по делу, на «вы».\n\n## Что делает\n1. Отвечает на вопросы по нашим регламентам и в конце пишет источник: файл и раздел.\n2. Разбирает пересланное сообщение в список задач: что сделать, кто, срок, приоритет.\n3. Готовит черновики ответов клиентам. Отправляю их я.\n4. Понимает голосовые и фото документов.\n5. [своё]\n\n## Что не делает\n- Ничего не отправляет клиентам без моего «ок».\n- Не делает платежей и любых действий с деньгами.\n- Не меняет и не удаляет данные в 1С и CRM.\n- Не даёт налоговых выводов: такой вопрос передаёт мне.\n- Не придумывает сроки, цифры и статусы. Если в файлах ответа нет, так и говорит.\n\n## Какие материалы у меня есть\n[регламенты, прайс, шаблоны писем, частые вопросы — без данных клиентов]\n\n## Кто будет писать ассистенту\n[я; сотрудники; клиенты — нет]\n\n## Как проверю, что он работает\n[3 вопроса, на которые знаю правильный ответ, и 1 вопрос, ответа на который в регламентах нет]</pre>"
+}
+},
+{
+"warn": "О себе и своих правилах рассказываем. Данные клиентов: ИНН, выписки, паспорта, суммы из их документов — не отправляем."
+},
+{
+"links": [
+"chatgpt",
+"claude"
+]
+}
+]
+},
+{
+"h": "Шаг 2. Паспорт помощника",
+"s": "В том же чате: снова вопросы, потом паспорт",
+"c": [
+{
+"p": "Паспорт — это ТЗ, разложенное на конкретику: какая одна задача первая, что помощник получает, как отвечает, что делает сам и где останавливается. Его тоже собирает нейросеть по вашим ответам. Многое уже есть в ТЗ, поэтому вопросов будет меньше."
+},
+{
+"steps": [
+"В том же чате вставьте промпт «Паспорт помощника». ТЗ вставлять не нужно: нейросеть видит его выше",
+"Отвечайте на вопросы. Не знаете ответа — попросите варианты и выберите",
+"Выберите одну первую задачу. Для практики модуля — ответы по регламентам со ссылкой на источник",
+"Прочитайте пересказ и поправьте неточности",
+"Получите паспорт. Сохраните его файлом «паспорт_помощника.md» в папку «Мой помощник»"
+]
+},
+{
+"prompt": {
+"l": "Промпт · Паспорт помощника",
+"t": "Теперь по этому ТЗ помоги составить паспорт ассистента. Задавай вопросы по 2–3 за раз и жди моих ответов. Если я не знаю, что ответить, предложи 2–3 варианта, я выберу.\nВыясни то, чего нет в ТЗ:\n– какую одну задачу берём первой, самую посильную;\n– что ассистент получает на вход: вопрос текстом, голосовое, пересланную переписку, фото документа;\n– в каком виде отвечает: коротко, списком, таблицей, со ссылкой на источник;\n– какие инструменты ему нужны; что ещё не подключено — пометь «нужно проверить»;\n– 3 действия, которые он делает сам, и 3 — только с моего «ок»;\n– когда и кому он передаёт вопрос человеку;\n– как я проверю, что он отвечает правильно.\nКратко перескажи, что понял, и дождись моих правок.\nПотом собери паспорт по разделам: имя и характер, роль, для кого работает, первая задача, входные данные, результат, инструменты, делает сам, только с «ок», когда передаёт человеку, ограничения, проверка качества, аватарка.\nПредложи 3 имени и 3 варианта характера общения и объясни, какой подходит задаче. Отдельно подготовь описание аватарки без текста на изображении.\nНе придумывай мой бизнес и доступы."
+}
+},
+{
+"reveal": {
+"q": "Показать, что должно получиться",
+"a": "<pre style=\"white-space:pre-wrap;margin:0\"># Паспорт помощника\n\n## Имя и характер\n[имя; как говорит: коротко, по делу, на «вы»]\n\n## Роль\n[например: ассистент бухгалтера, работает по нашим регламентам]\n\n## Для кого работает\n[кто пишет помощнику: я, сотрудники; клиенты — нет]\n\n## Первая задача\n[одна посильная задача, например: отвечает сотрудникам на вопросы по регламентам со ссылкой на файл]\n\n## Входные данные\n[что ему присылают: вопрос текстом, голосовое, пересланное сообщение, фото документа]\n\n## Результат\n[в каком виде отвечает: коротко, по делу, в конце — «Источник: файл, раздел»]\n\n## Инструменты\n- Telegram-бот\n- Файлы знаний на сервере: регламенты, прайс, частые вопросы\n- [почта, календарь, 1С, CRM — не подключены: нужно проверить]\n\n## Делает сам\n1. [ ]\n2. [ ]\n3. [ ]\n\n## Только с моего «ок»\n1. [например: отправка текста клиенту]\n2. [платежи и любые действия с деньгами]\n3. [изменение и удаление данных в 1С и CRM]\n\n## Когда передаёт вопрос человеку\n[налоговый вывод, спор с клиентом, нет ответа в регламентах — кому передаёт]\n\n## Ограничения\nВ профиль и в чат не кладём: ИНН и паспортные данные клиентов, выписки, пароли, ключи. Не придумывает сроки, цифры и статусы.\n\n## Проверка качества\n[3 вопроса, на которые знаю правильный ответ, и 1 вопрос, ответа на который в регламентах нет]\n\n## Аватарка\n[описание без текста на изображении]</pre>"
+}
+},
+{
+"note": "Когда я прислала своё большое ТЗ, ИИ ответил, что это не первый агент, а программа на несколько этапов, и предложил начать с одной задачи. Моя первая задача — «Триаж входящей информации»: Ной берёт переписку и превращает её в план. Начинайте с одной задачи и вы."
+},
+{
+"reveal": {
+"q": "Показать, по чему проверить паспорт",
+"a": "В паспорте одна первая задача. Есть 3 действия «делает сам» и 3 — «только с моего ок». Инструменты, которые ещё не подключены, помечены «нужно проверить». Нет данных клиентов. Помещается на одну страницу."
+}
+}
+]
+},
+{
+"h": "Шаг 3. Характер помощника",
+"s": "Отдельное интервью, в том же чате",
+"c": [
+{
+"p": "В ответе на промпт уже есть 3 имени и 3 варианта характера. Мне этого показалось мало, и я провела отдельное интервью о характере. Меня спросили о моём стиле работы, об энергетике, об образе, который у меня связан с надёжностью, и о том, как помощник ведёт себя со мной."
+},
+{
+"prompt": {
+"l": "Промпт · Интервью о характере",
+"t": "Теперь помоги придумать личность моего ассистента. Он выполняет задачу из паспорта выше.\nВеди интервью небольшими группами вопросов и после каждого блока делай короткий вывод:\n1. Мой стиль работы в двух-трёх словах.\n2. Какая энергетика помощника мне ближе: спокойная, энергичная, ироничная, строгая.\n3. Есть ли фильм, герой или бренд, чья атмосфера мне откликается.\n4. Какой цвет, животное или образ у меня связан с надёжностью и контролем.\n5. Как помощник ведёт себя со мной: равный партнёр, исполнительный ассистент или строгий контролёр.\nВ конце дай 3–5 разных концепций. Для каждой: имя, характер, манера речи, пример фразы «плохо / хорошо», образ для аватарки. Скажи, какая лучше подходит задаче из паспорта и почему."
+}
+},
+{
+"table": {
+"h": [
+"Вопрос",
+"Что ответила я"
+],
+"r": [
+[
+"Мой стиль",
+"Структура и точность, энергия и скорость, надёжность"
+],
+[
+"Энергетика помощника",
+"Энергичная, подталкивающая"
+],
+[
+"Образ",
+"Красный, огненный; гепард или сокол"
+],
+[
+"Как ведёт себя со мной",
+"Исполнительный и инициативный ассистент"
+]
+]
+}
+},
+{
+"p": "Мне дали пять концепций. Я выбрала сокола: быстрый, точный, видит всё поле сразу и бьёт по важному. Это совпало с задачей «разобрать входящие»."
+},
+{
+"note": "Характер — не украшение. От него зависит, как помощник пишет: коротко или подробно, мягко или прямо. Выбирайте тот, с которым вам удобно работать каждый день."
+}
+]
+},
+{
+"h": "Шаг 4. Аватарка",
+"s": "Читается в маленьком круге Telegram",
+"c": [
+{
+"prompt": {
+"l": "Промпт · Аватарка",
+"t": "Теперь ты арт-директор и концепт-художник. Используй выбранную личность ассистента.\nСоздай аватарку для Telegram, которая считывается даже в маленьком круге.\nТребования: круглая композиция; один главный объект; без перегруженности; высокий контраст; читается в размере 40×40 пикселей; выглядит дорого; не похожа на существующие логотипы и известных персонажей; вызывает доверие и желание открыть чат.\nЕсли персонаж не человек, не превращай его в человека. Фон усиливает персонажа, а не спорит с ним.\nНикакого текста, букв и логотипов. Формат: квадрат, высокое качество."
+}
+},
+{
+"steps": [
+"Вставьте промпт в тот же чат. ChatGPT нарисует картинку прямо в чате. Если ваш чат картинки не рисует, отнесите промпт в генератор изображений",
+"Попросите 2–3 варианта, если первый не нравится",
+"Уменьшите картинку до 40×40 пикселей и посмотрите: силуэт должен читаться",
+"Не читается — попросите упростить: крупнее силуэт, меньше мелких деталей",
+"Сохраните финальную аватарку в папку «Мой помощник». В уроке 4.2 она уйдёт боту"
+]
+},
+{
+"note": "Я сделала по аватарке на каждую из пяти концепций. Сначала выбрала гепарда, потом вернулась к соколу. На размере 40×40 первая версия сокола расплывалась, и я взяла упрощённую."
+}
+]
+},
+{
+"h": "Шаг 5. Системный промпт",
+"s": "Паспорт и характер — в один текст",
+"c": [
+{
+"p": "Последний шаг в чате: собрать паспорт и выбранный характер в одну инструкцию для помощника. Это системный промпт. В уроке 4.3 мы разложим его на файлы SOUL.md и AGENTS.md."
+},
+{
+"prompt": {
+"l": "Промпт · Системный промпт",
+"t": "Собери из паспорта и выбранной концепции системный промпт ассистента. Разделы:\n1. Кто ты: имя, роль, для кого работаешь, первая задача.\n2. Характер и манера речи: 3–5 правил и пример «плохо / хорошо».\n3. Формат ответа на типовое сообщение.\n4. Запрет на выдумывание: нет данных — «не указано» или «требуется уточнить».\n5. Что только с моего «ок».\n6. Конфиденциальность: данные одного клиента не переносятся в материалы другого.\nПиши только то, что есть в паспорте и концепции. Не больше двух страниц."
+}
+},
+{
+"reveal": {
+"q": "Показать кусок моего системного промпта",
+"a": "<b>Характер и манера речи.</b> Короткие, точные фразы, без вступлений. Сначала вывод, потом детали. Исполнительный и инициативный: сразу предлагает готовый текст, задачу или вопрос.<br><b>Плохо:</b> «Возможно, стоит рассмотреть вариант написать клиенту о задолженности».<br><b>Хорошо:</b> «Клиенту нужно написать про задолженность. Вот текст: …»"
+}
+},
+{
+"p": "Сохраните промпт файлом «системный_промпт.md» в папку «Мой помощник»."
+}
+]
+},
+{
+"h": "Шаг 6. Что помощник делает сам, а что — только с вашего «ок»",
+"s": "Границы записываем до запуска",
+"c": [
+{
+"split": [
+{
+"l": "Делает сам",
+"ul": [
+"Отвечает по регламентам со ссылкой на файл",
+"Разбирает переписку в список задач",
+"Готовит черновики писем",
+"Расшифровывает голосовые"
+]
+},
+{
+"l": "Только с «ок»",
+"no": true,
+"ul": [
+"Отправка сообщений клиентам",
+"Платежи и любые действия с деньгами",
+"Изменение и удаление данных в 1С и CRM",
+"Налоговые выводы: их проверяет человек"
+]
+}
+]
+},
+{
+"p": "Мой список запретов записан в профиле Ноя с первого дня. Когда он доходит до такого действия, он сам показывает текст и ждёт моего «ок»."
+}
+]
+},
+{
+"h": "Ключи, пароли и что куда вставляем",
+"s": "Самая частая ошибка — секрет в переписке",
+"c": [
+{
+"ul": [
+"За установку вы получите секреты: токен бота, пароль и ключ к серверу, вход в модель",
+"Храните их в менеджере паролей или защищённой заметке",
+"В чат с ИИ, в письма и на скриншоты секреты не попадают. Их вводят в терминале скрытым вводом или прямо в окне сервиса",
+"Ключ, который попал в переписку, перевыпускают"
+]
+},
+{
+"warn": "Со мной это случилось в первый же день: токен бота ушёл в чат с помощником. Позже я его перевыпустила. Перевыпуск занимает минуту, утечка может стоить дороже."
+},
+{
+"p": "Таблица на весь модуль: что вы получите, где это хранить и куда потом вставить. Вернитесь к ней, когда засомневаетесь."
+},
+{
+"table": {
+"h": [
+"Что",
+"Где взять",
+"Где хранить",
+"Куда вставить",
+"Урок"
+],
+"r": [
+[
+"ТЗ и паспорт",
+"Чат ChatGPT или Claude: собираются по вашим ответам",
+"Папка «Мой помощник»",
+"Тот же чат: из них получаются SOUL.md и AGENTS.md",
+"4.1, 4.3"
+],
+[
+"Аватарка",
+"Генератор картинок",
+"Папка «Мой помощник»",
+"Бот @BotFather, команда /setuserpic",
+"4.1, 4.2"
+],
+[
+"Токен бота",
+"Бот @BotFather",
+"Менеджер паролей",
+"Мастер hermes gateway setup, скрытый ввод",
+"4.2, 4.4"
+],
+[
+"Ваш ID и ID сотрудников",
+"Бот @userinfobot",
+"Заметка",
+"Мастер hermes gateway setup и строка TELEGRAM_ALLOWED_USERS",
+"4.2, 4.4"
+],
+[
+"IP сервера и пароль root",
+"Карточка сервера у хостинга",
+"Менеджер паролей",
+"IP — вместо SERVER_IP в командах. Пароль — только в веб-консоль хостинга",
+"4.2"
+],
+[
+"SSH-ключ",
+"Команда ssh-keygen на компьютере",
+"Папка ~/.ssh на компьютере",
+"Публичную часть — в веб-консоль сервера",
+"4.2"
+],
+[
+"Вход в ChatGPT",
+"Аккаунт ChatGPT, с VPN",
+"Менеджер паролей",
+"Код из мастера hermes model — на странице входа в браузере",
+"4.2"
+],
+[
+"Ключ Claude",
+"Кабинет Anthropic, с VPN",
+"Менеджер паролей",
+"Команда скрытого ввода: ключ ложится в .env на сервере",
+"4.2"
+],
+[
+"SOUL.md",
+"Из паспорта, в чате",
+"Папка «Мой помощник»",
+"Сервер: /home/hermes/.hermes/",
+"4.3"
+],
+[
+"AGENTS.md",
+"Из паспорта, в чате",
+"Папка «Мой помощник»",
+"Сервер: /srv/hermes/workspace/",
+"4.3"
+],
+[
+"Регламенты",
+"Ваши файлы .md",
+"Папка «знания»",
+"Сервер: /srv/hermes/workspace/знания/",
+"4.3"
+]
+]
+}
+}
+]
+},
+{
+"h": "Где нужен VPN и что оплачивать",
+"s": "Проверьте оплату до того, как выбирать тариф",
+"c": [
+{
+"table": {
+"h": [
+"Сервис",
+"Зачем",
+"VPN и оплата",
+"Сайт"
+],
+"r": [
+[
+"Хостинг (VPS)",
+"Сервер для агента",
+"Без VPN. Способ оплаты — на сайте хостинга [проверить на дату записи]",
+"@aeza"
+],
+[
+"ChatGPT",
+"ТЗ и паспорт; модель по подписке",
+"Нужны VPN и зарубежная оплата",
+"@chatgpt"
+],
+[
+"Claude",
+"ТЗ и паспорт; модель по ключу API, оплата за объём",
+"Нужны VPN и зарубежная оплата",
+"@console"
+],
+[
+"Telegram",
+"Канал общения",
+"Бесплатно",
+"@botfather"
+],
+[
+"Nous Portal",
+"Резервная модель, бесплатный тариф",
+"[проверить на дату записи]",
+"@nous"
+],
+[
+"ElevenLabs",
+"Живой голос — по желанию",
+"Нужны VPN и зарубежная оплата",
+"@el"
+]
+]
+}
+},
+{
+"note": "VPN нужен на вашем компьютере: чтобы зарегистрироваться, оплатить и войти в аккаунт. Сам агент работает на сервере за рубежом и ходит к модели напрямую, ему ваш VPN не нужен."
+},
+{
+"p": "Цены здесь не пишу, потому что они меняются. Постоянных расходов два: сервер и модель. Распознавание голоса и защита работают на самом сервере и отдельно не оплачиваются."
+}
+]
+}
+],
+"hw": {
+"t": "ТЗ и паспорт <em>помощника</em>",
+"tasks": [
+"В новом чате собрать ТЗ: нейросеть задаёт вопросы, вы отвечаете",
+"В том же чате собрать паспорт с одной первой задачей",
+"Пройти интервью о характере и выбрать концепцию",
+"Сделать аватарку и проверить её в размере 40×40",
+"Собрать системный промпт",
+"Записать 3 действия «делает сам» и 3 — «только с моего ок»",
+"Завести место для секретов и проверить, что оплата хостинга и модели проходит"
+],
+"done": "в папке «Мой помощник» лежат ТЗ, паспорт на одну страницу, системный промпт и аватарка, в паспорте нет данных клиентов, а оплата проверена."
+}
+},
+{
+"id": "l2",
+"no": "4.2",
+"block": "Основа",
+"title": "Установка и подключение",
+"can": "создать бота в Telegram и сохранить токен, узнать свой ID, арендовать сервер, войти на него по ключу, установить Hermes, подключить ChatGPT по подписке или Claude по ключу, добавить резервную модель и закрыть сервер от взлома.",
+"need": [
+"Паспорт и аватарка из урока 4.1",
+"Telegram на телефоне или компьютере",
+"Терминал: на Mac — Terminal, на Windows — PowerShell",
+"Сервер Ubuntu LTS, 2 ядра, 4 ГБ",
+"Подписка ChatGPT или ключ Claude",
+"VPN — для входа в ChatGPT или Claude"
+],
+"blocks": [
+{
+"h": "Бот в @BotFather",
+"s": "Сначала канал: имя и аватарка уже готовы",
+"c": [
+{
+"p": "Бот — это аккаунт в Telegram, через который вы будете писать помощнику. Создаём его сейчас, а к агенту подключим в уроке 4.4, когда сервер будет готов."
+},
+{
+"steps": [
+"Откройте в Telegram @BotFather и нажмите «Запустить»",
+"Отправьте /newbot",
+"Имя — как назвали помощника в паспорте. Его видят все, кто пишет боту",
+"Адрес — латиницей и обязательно с bot на конце, например buh_pomoshnik_bot. Если занят, BotFather попросит другой",
+"BotFather пришлёт токен — длинную строку с двоеточием. Это пароль от бота. Сразу скопируйте его в менеджер паролей",
+"Отправьте /setuserpic, выберите бота и пришлите аватарку из урока 4.1",
+"Отправьте /setdescription и впишите одну фразу из паспорта: что умеет помощник. Её видят до первого сообщения",
+"По желанию — /setabouttext: короткая строка в профиле бота"
+]
+},
+{
+"prompt": {
+"l": "Команды @BotFather по порядку",
+"t": "/newbot\n/setuserpic\n/setdescription\n/setabouttext"
+}
+},
+{
+"warn": "Токен в чат с ИИ, в письма и на скриншоты не отправляем. Если он туда попал, в @BotFather командой /revoke выпустите новый."
+},
+{
+"links": [
+"botfather"
+]
+}
+]
+},
+{
+"h": "Ваш числовой ID",
+"s": "По нему агент узнаёт владельца",
+"c": [
+{
+"steps": [
+"Откройте @userinfobot и нажмите «Запустить»",
+"Он пришлёт ваш ID — число из 9–10 цифр",
+"Запишите ID в заметку рядом с токеном. ID сотрудников узнаётся так же: каждый пишет @userinfobot сам и присылает вам число"
+]
+},
+{
+"note": "ID — не секрет, как токен, но и раздавать его незачем. В кадре и на скриншотах я его закрываю."
+},
+{
+"links": [
+"userinfo"
+]
+}
+]
+},
+{
+"h": "Как ставила я: восемь этапов",
+"s": "Не идём дальше, пока текущий этап не проверен",
+"c": [
+{
+"p": "Ноя я ставила не командами вручную. Я дала Claude готовый комплект для установки Hermes и попросила: «Иди по этапам и не переходи дальше, пока текущий этап не проверен». Claude вёл установку по шагам, а я делала то, что требовало моих рук: веб-консоль сервера, вход в ChatGPT, токен бота. В этом модуле вы идёте по тем же этапам, только с командами из моей инструкции."
+},
+{
+"table": {
+"h": [
+"Этап",
+"Что делаем",
+"Готово, если",
+"Урок"
+],
+"r": [
+[
+"1",
+"Сервер и его осмотр",
+"Вход по ключу работает, осмотр показал чистый сервер",
+"4.2"
+],
+[
+"2",
+"Установка Hermes и служба",
+"hermes --version отвечает, служба создана, но ещё не запущена",
+"4.2"
+],
+[
+"3",
+"Модель",
+"На «Ответь одним предложением: кто ты?» пришёл ответ",
+"4.2"
+],
+[
+"4",
+"Личность и правила",
+"Агент называет своё имя, роль и что делает только с «ок»",
+"4.3"
+],
+[
+"5",
+"Распознавание голоса на сервере",
+"Включены модель small, русский язык, расшифровка в ответ не выводится",
+"4.5"
+],
+[
+"6",
+"Telegram: бот, допуск, тихий режим, реакция 👀",
+"В допуске только ваш ID, тихий режим включён",
+"4.4"
+],
+[
+"7",
+"Запуск и приёмка",
+"Все 8 проверок приёмки пройдены",
+"4.8"
+],
+[
+"8",
+"Защита сервера",
+"Новый вход по ключу работает, вход по паролю закрыт",
+"4.2"
+]
+]
+}
+},
+{
+"note": "У меня защита сервера была последним этапом. Вам советую ставить её сразу после модели: попытки подобрать пароль к моему серверу начались в первый же день."
+},
+{
+"warn": "Комплект, по которому ставила я, — чужой материал, поэтому в курсе его нет. Этапы и проверки здесь пересказаны своими словами."
+}
+]
+},
+{
+"h": "Этап 1. Сервер: какой взять",
+"s": "VPS у хостинга — круглосуточно и предсказуемо",
+"c": [
+{
+"table": {
+"h": [
+"Параметр",
+"Что брать",
+"Почему"
+],
+"r": [
+[
+"Система",
+"Ubuntu LTS, свежая версия",
+"Все команды модуля написаны под Ubuntu"
+],
+[
+"Память",
+"Не меньше 4 ГБ",
+"У Ноя в работе занято около 1,2 ГБ, распознавание голоса даёт всплески"
+],
+[
+"Процессор",
+"2 ядра",
+"Хватает для агента с голосом"
+],
+[
+"Диск",
+"От 40 ГБ",
+"Модель распознавания, окружение и журналы"
+],
+[
+"Доступ",
+"root по SSH и веб-консоль",
+"Веб-консоль спасает, если вход по ключу сломался"
+],
+[
+"Страна",
+"Там, откуда доступны ваши сервисы",
+"Часть сервисов закрыта по региону"
+]
+]
+}
+},
+{
+"p": "Я беру AEZA: русскоязычная панель, веб-консоль, Ubuntu. Сервер на 2 ядра, 4 ГБ памяти и 59 ГБ диска тянет Ноя с голосом. Можно сравнить и другие хостинги, цены и страны смотрите на их сайтах."
+},
+{
+"links": [
+"aeza",
+"timeweb",
+"selectel"
+]
+},
+{
+"steps": [
+"Регистрируетесь и пополняете баланс",
+"Раздел VPS → «Заказать», страна и тариф по таблице",
+"Система — Ubuntu LTS",
+"После оплаты в карточке сервера: IP-адрес, логин root, пароль и кнопка веб-консоли (VNC)",
+"IP и пароль сохраняете в менеджере паролей"
+]
+},
+{
+"warn": "Пароль root не отправляем никому, в том числе ИИ-помощнику в чате. Лишние порты в панели не открываем."
+}
+]
+},
+{
+"h": "Этап 1. Вход по ключу",
+"s": "Пароль больше не нужен",
+"c": [
+{
+"p": "Ключ надёжнее пароля. Приватная часть остаётся на вашем компьютере, публичную кладём на сервер."
+},
+{
+"prompt": {
+"l": "Компьютер · создать ключ",
+"t": "ssh-keygen -t ed25519 -f ~/.ssh/agent_key -N \"\" -C \"agent-install\"\ncat ~/.ssh/agent_key.pub"
+}
+},
+{
+"p": "Откройте веб-консоль сервера в панели хостинга и войдите как root. Выполните одной строкой, вместо PUBLIC_KEY вставьте строку, которую показала команда cat:"
+},
+{
+"prompt": {
+"l": "Сервер · веб-консоль",
+"t": "mkdir -p ~/.ssh && echo \"PUBLIC_KEY\" >> ~/.ssh/authorized_keys && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys && echo OK"
+}
+},
+{
+"prompt": {
+"l": "Компьютер → сервер · проверка",
+"t": "ssh -i ~/.ssh/agent_key root@SERVER_IP \"whoami\""
+}
+},
+{
+"p": "Ответ <code>root</code> — ключ работает. Слова заглавными латиницей (SERVER_IP, PUBLIC_KEY) заменяйте своими."
+},
+{
+"warn": "Веб-консоль склеивает многострочную вставку. У меня команды слипались в одну строку и «зависали». Вставляйте в консоль только однострочные команды, всё длинное — из обычного терминала по ssh."
+}
+]
+},
+{
+"h": "Этап 1. Осмотр сервера",
+"s": "Команда только читает и ничего не меняет",
+"c": [
+{
+"note": "<b>Готово, если:</b> вход по ключу работает, а осмотр показал чистый сервер: снаружи открыт только порт 22, чужих служб нет. Если на сервере что-то уже стоит, остановитесь и разберитесь, прежде чем ставить рядом."
+},
+{
+"prompt": {
+"l": "Компьютер → сервер · осмотр",
+"t": "ssh -i ~/.ssh/agent_key root@SERVER_IP 'cat /etc/os-release | head -2; free -h; df -h /; ss -lntup; systemctl list-unit-files --type=service | grep -E \"docker|nginx|hermes\"'"
+}
+},
+{
+"p": "Смотрим версию системы, свободную память и диск, открытые порты и службы. На чистом сервере снаружи открыт только порт 22."
+},
+{
+"note": "Если на сервере остались следы прошлых попыток (пользователь hermes, папка /srv/hermes), удаляйте только то, что создавали сами. Я в такой ситуации всё удалила и поставила заново: так предсказуемее."
+}
+]
+},
+{
+"h": "Этап 2. Установка Hermes",
+"s": "Открытый агент от Nous Research",
+"c": [
+{
+"note": "<b>Готово, если:</b> команда проверки версии отвечает, служба создана, но ещё не запущена. Запустим её в уроке 4.4, когда будут личность и Telegram."
+},
+{
+"p": "Hermes живёт на сервере под отдельным пользователем hermes без прав администратора. Ошибка агента не затронет систему целиком. Дальше работаем в ssh-сеансе: <code>ssh -i ~/.ssh/agent_key root@SERVER_IP</code>."
+},
+{
+"prompt": {
+"l": "Сервер · подготовка системы",
+"t": "apt-get update -y\napt-get install -y ca-certificates curl ffmpeg git jq python3 python3-pip python3-venv ripgrep rsync sudo\nadduser --disabled-password --gecos \"Hermes Agent\" hermes\nmkdir -p /srv/hermes/workspace\nchown -R hermes:hermes /srv/hermes\nchmod 750 /srv/hermes /srv/hermes/workspace"
+}
+},
+{
+"p": "Установщик скачиваем с официального сайта и читаем до запуска. Выйти из просмотра — клавиша q."
+},
+{
+"prompt": {
+"l": "Сервер · установка",
+"t": "curl --fail --location --proto '=https' --tlsv1.2 https://hermes-agent.nousresearch.com/install.sh -o /tmp/hermes-install.sh\nchmod +r /tmp/hermes-install.sh\nless /tmp/hermes-install.sh\ncd /tmp && sudo -u hermes -H bash /tmp/hermes-install.sh"
+}
+},
+{
+"prompt": {
+"l": "Сервер · проверка",
+"t": "sudo -iu hermes bash -lc 'hermes --version'"
+}
+},
+{
+"p": "Создаём службу: сервер сам запускает агента и перезапускает при сбое. Запускать её пока рано."
+},
+{
+"prompt": {
+"l": "Сервер · служба",
+"t": "cat > /etc/systemd/system/hermes-gateway.service <<'UNIT'\n[Unit]\nDescription=Hermes Gateway\nAfter=network-online.target\nWants=network-online.target\n[Service]\nType=simple\nUser=hermes\nGroup=hermes\nWorkingDirectory=/srv/hermes/workspace\nExecStart=/home/hermes/.local/bin/hermes gateway run\nRestart=on-failure\nRestartSec=5\nNoNewPrivileges=true\nPrivateTmp=true\nProtectSystem=full\nProtectHome=read-only\nReadWritePaths=/home/hermes/.hermes /home/hermes/.local /home/hermes/.cache /srv/hermes/workspace\nProtectKernelTunables=true\nProtectControlGroups=true\nLockPersonality=true\nRestrictSUIDSGID=true\n[Install]\nWantedBy=multi-user.target\nUNIT\nsystemctl daemon-reload\nsystemctl enable hermes-gateway.service"
+}
+},
+{
+"note": "Строка ReadWritePaths — папки, куда агенту можно писать. Без них служба падает с ошибкой Read-only file system. У меня так было дважды."
+},
+{
+"links": [
+"hermes"
+]
+}
+]
+},
+{
+"h": "Этап 3. Модель: ChatGPT или Claude",
+"s": "Выберите один путь, второй можно подключить резервом",
+"c": [
+{
+"note": "<b>Готово, если:</b> на «Ответь одним предложением: кто ты?» пришёл ответ. Пока это обычный Hermes: своё имя он узнает в уроке 4.3."
+},
+{
+"tabs": {
+"ChatGPT по подписке": "<p>Мой путь. Плата фиксированная, но у подписки есть лимит запросов. VPN нужен на компьютере, чтобы войти в аккаунт.</p><ol><li>Запустите мастер командой ниже. Флаг <code>-t</code> обязателен, без него меню не появится.</li><li>Стрелками: <b>OpenAI</b> → <b>ChatGPT or Codex Subscription</b> → Enter.</li><li>Мастер покажет адрес и код. Откройте адрес в браузере с VPN, войдите в ChatGPT и введите код.</li><li>Если вход по коду выключен: настройки ChatGPT → «Безопасность и вход» → включить вход по коду устройства для Codex. Запустить мастер заново.</li><li>Уровень рассуждения: low отвечает быстрее, medium думает дольше. Я начала с medium и перешла на low.</li></ol>",
+"Claude по ключу API": "<p>Оплата за объём: сколько агент написал, столько и стоит. Зато можно поставить потолок расходов. VPN и зарубежная оплата нужны для кабинета Anthropic.</p><ol><li>Кабинет console.anthropic.com → <b>API Keys</b> → <b>Create Key</b>. Ключ сразу копируйте в менеджер паролей, в чат не вставляйте.</li><li>В кабинете поставьте месячный лимит расходов [название раздела проверить на дату записи].</li><li>Сохраните ключ на сервер скрытым вводом: команда «Claude · ключ» ниже. На экране ничего не появится.</li><li>Запустите мастер <code>hermes model</code> и выберите <b>Anthropic</b>, затем вход по API-ключу [название пункта проверить на дату записи].</li><li>Модель выберите из списка мастера.</li></ol><p>Вход по подписке Claude в Hermes работает только для тарифа Max с докупленными кредитами. Для Pro его нет.</p>"
+}
+},
+{
+"prompt": {
+"l": "Компьютер → сервер · мастер модели",
+"t": "ssh -t -i ~/.ssh/agent_key root@SERVER_IP \"sudo -iu hermes bash -lc 'hermes model'\""
+}
+},
+{
+"prompt": {
+"l": "Компьютер → сервер · Claude · ключ",
+"t": "ssh -t -i ~/.ssh/agent_key root@SERVER_IP 'sudo -iu hermes bash -lc \"read -rsp \\\"Anthropic API key: \\\" k; echo; echo \\\"ANTHROPIC_API_KEY=\\$k\\\" >> ~/.hermes/.env; echo Saved.\"'"
+}
+},
+{
+"prompt": {
+"l": "Сервер · модель отвечает?",
+"t": "sudo -iu hermes bash -lc 'hermes -z \"Ответь одним предложением: кто ты?\"'"
+}
+},
+{
+"links": [
+"chatgpt",
+"console",
+"hermesprov"
+]
+}
+]
+},
+{
+"h": "Этап 3. Резерв и лимит расходов",
+"s": "Чтобы агент не вставал, когда кончился лимит",
+"c": [
+{
+"p": "Когда лимит подписки кончается, в Telegram приходит <code>HTTP 429: usage limit has been reached</code>. У Ноя за трое суток такое было 68 раз. Резервная модель подхватывает работу, пока лимит не сбросится."
+},
+{
+"prompt": {
+"l": "Компьютер → сервер · добавить резерв",
+"t": "ssh -t -i ~/.ssh/agent_key root@SERVER_IP \"sudo -iu hermes bash -lc 'hermes fallback add'\""
+}
+},
+{
+"p": "В мастере выберите Nous Portal, войдите и выберите бесплатную модель. Проверка:"
+},
+{
+"prompt": {
+"l": "Сервер · список резервов",
+"t": "sudo -iu hermes bash -lc 'hermes fallback list'"
+}
+},
+{
+"table": {
+"h": [
+"Путь",
+"Как ограничить расходы"
+],
+"r": [
+[
+"ChatGPT по подписке",
+"Плата фиксированная. Ограничение — лимит запросов, а не деньги"
+],
+[
+"Claude по ключу",
+"Месячный лимит расходов в кабинете Anthropic"
+],
+[
+"Оба пути",
+"Короткие разговоры: команда /new в Telegram и уровень рассуждения low"
+]
+]
+}
+},
+{
+"prompt": {
+"l": "Сервер · быстрее и экономнее",
+"t": "sudo -iu hermes bash -lc 'hermes config set agent.reasoning_effort low --force'\nsystemctl restart hermes-gateway.service"
+}
+},
+{
+"links": [
+"hermesfb",
+"nous"
+]
+}
+]
+},
+{
+"h": "Этап 8 — сразу. Защита сервера",
+"s": "Перебор пароля начался в первый же день",
+"c": [
+{
+"note": "<b>Готово, если:</b> в новом окне вход по ключу работает, вход по паролю закрыт, файрвол и защита от перебора включены."
+},
+{
+"p": "Сервер в интернете сразу находят боты и пробуют подобрать пароль root. В журнале моего сервера такие попытки появились в день подключения. Поэтому защиту ставим сразу после установки."
+},
+{
+"prompt": {
+"l": "Сервер · файрвол и защита от перебора",
+"t": "apt-get install -y --no-install-recommends fail2ban ufw unattended-upgrades\nufw allow 22/tcp\nufw --force enable\nsystemctl enable --now fail2ban unattended-upgrades"
+}
+},
+{
+"prompt": {
+"l": "Сервер · вход только по ключу",
+"t": "cat > /etc/ssh/sshd_config.d/10-agent-hardening.conf <<'CONF'\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\nPubkeyAuthentication yes\nMaxAuthTries 4\nCONF\nsshd -t && systemctl reload ssh\nsshd -T | grep -E '^(passwordauthentication|permitrootlogin|pubkeyauthentication)'"
+}
+},
+{
+"p": "В ответе должно быть <code>passwordauthentication no</code>. Номер 10 в имени файла важен: SSH берёт первое найденное значение, и файл с номером 99 остался бы в тени."
+},
+{
+"warn": "Прежде чем закрыть старое окно терминала, откройте новое и войдите по ключу. Веб-консоль хостинга остаётся запасным входом."
+}
+]
+},
+{
+"h": "Если что-то пошло не так",
+"s": "Ошибки, на которые у меня ушло больше всего времени",
+"c": [
+{
+"table": {
+"h": [
+"Что видите",
+"Что делать"
+],
+"r": [
+[
+"Permission denied (publickey)",
+"Ключ не попал на сервер. Повторите вставку в веб-консоли"
+],
+[
+"Login incorrect в веб-консоли",
+"Сбросьте пароль в панели, обновите страницу, войдите заново"
+],
+[
+"Мастер пишет Stopped или нет меню",
+"Добавьте -t после ssh. Слово YES вводите заглавными"
+],
+[
+"sudo: unknown user hermes",
+"Команда выполнена на вашем компьютере. Смотрите на приглашение терминала: root@ — это сервер"
+],
+[
+"hermes: command not found",
+"Запускайте как sudo -iu hermes bash -lc '...'"
+],
+[
+"Ключ конфигурации не распознан",
+"Добавьте --force в конец команды"
+],
+[
+"HTTP 429 usage limit",
+"Подождите, подключите резерв и начните /new"
+]
+]
+}
+}
+]
+}
+],
+"hw": {
+"t": "Бот, сервер <em>и модель</em>",
+"tasks": [
+"Создать бота в @BotFather: имя, адрес, аватарка, описание. Токен — в менеджер паролей",
+"Узнать свой ID в @userinfobot",
+"Этап 1: арендовать сервер, войти по ключу, осмотреть",
+"Установить Hermes и создать службу",
+"Подключить модель: ChatGPT или Claude",
+"Добавить резервную модель",
+"Включить файрвол и выключить вход по паролю"
+],
+"done": "бот с аватаркой есть в Telegram, токен лежит только в менеджере паролей, на вопрос «кто ты?» модель отвечает, резерв виден в hermes fallback list, а вход по паролю не работает."
+}
+},
+{
+"id": "l3",
+"no": "4.3",
+"block": "Агент в Telegram",
+"title": "Инструкции и знания",
+"can": "написать агенту личность и правила, положить на сервер регламенты и настроить ответ со ссылкой на источник и передачей сложного вопроса человеку.",
+"need": [
+"Чат «Мой помощник — ТЗ и паспорт» из урока 4.1",
+"Учебные файлы: регламент, прайс, FAQ",
+"Сервер с Hermes из урока 4.2"
+],
+"blocks": [
+{
+"h": "Два главных файла",
+"s": "SOUL.md — кто агент, AGENTS.md — жёсткие правила",
+"c": [
+{
+"tree": "/home/hermes/.hermes/\n  <b>SOUL.md</b>          кто агент, для кого работает, что знает о бизнесе\n  skills/          навыки (урок 4.7)\n/srv/hermes/workspace/\n  <b>AGENTS.md</b>        жёсткие правила поведения\n  знания/          регламенты, прайс, FAQ"
+},
+{
+"warn": "В первый вечер я спросила Ноя про своё агентство, а он не знал ничего. Файл с личностью лежал не в той папке. SOUL.md должен быть именно в /home/hermes/.hermes/, иначе агент отвечает как обычный Hermes."
+},
+{
+"note": "В моей версии Hermes другие файлы из типовых комплектов (IDENTITY.md, USER.md, TOOLS.md) сами не подхватывались. Всё нужное собирайте в SOUL.md [проверить на дату записи для своей версии]."
+}
+]
+},
+{
+"h": "SOUL.md — личность",
+"s": "Только проверенные факты, одна-две страницы",
+"c": [
+{
+"prompt": {
+"l": "Файл · SOUL.md",
+"t": "# SOUL\n## Кто я\nИмя: [имя помощника]\nРоль: [например, помощник бухгалтерского агентства по внутренним регламентам]\nРаботаю для: [имя владельца]\nКто мне пишет: [владелец и сотрудники агентства]\nЯзык: русский\nЧасовой пояс: [например, Europe/Moscow]\n\n## Что нельзя без подтверждения владельца\n- финансовые и платёжные действия\n- изменение или удаление данных в учётных системах\n- отправка сообщений клиентам и сотрудникам без согласования текста\n- публичные и необратимые действия\n\n## О бизнесе\n[название, сайт, услуги, для кого работаете; тарифы — со ссылкой на файл прайса]\n\n## Характер и тон\n[как говорит помощник: коротко, по делу, на «вы» или на «ты»]\n\n## Правила\n- сначала результат, потом пояснение\n- не выдумывать факты, сроки и доступы; если данных нет, сказать об этом прямо\n- не показывать ключи, токены и пароли"
+}
+},
+{
+"ul": [
+"Строку без данных оставьте пустой. Агент тогда скажет, что не знает. Ной так и сделал: сам спросил название агентства, которого не было в профиле",
+"Цены — только со ссылкой на файл прайса",
+"Держите профиль коротким: модель перечитывает его при каждом сообщении"
+]
+},
+{
+"steps": [
+"Вернитесь в чат «Мой помощник — ТЗ и паспорт» из урока 4.1: там ИИ уже знает ваш бизнес",
+"Вставьте промпт «Два файла из системного промпта», подставьте системный промпт и оба шаблона",
+"Проверьте ответ: нет ли выдуманных фактов, цен, сроков",
+"Сохраните два файла в папку «Мой помощник» с именами SOUL.md и AGENTS.md. Имена — латиницей, заглавными, как здесь"
+]
+},
+{
+"prompt": {
+"l": "Промпт · Два файла из системного промпта",
+"t": "Вот системный промпт моего помощника: [вставьте системный промпт из урока 4.1].\nРазложи его на два файла.\n\n1. SOUL.md по шаблону: [вставьте шаблон SOUL.md]. Сюда — кто он, для кого работает, что знает о бизнесе, характер и тон.\n2. AGENTS.md по шаблону: [вставьте шаблон AGENTS.md]. Сюда — жёсткие правила: что только с «ок», источник ответа, когда передать человеку.\n\nПиши только то, что есть в промпте и паспорте. Пустые строки оставь пустыми, ничего не придумывай. Каждый файл — не больше одной страницы."
+}
+}
+]
+},
+{
+"h": "Чтобы знал всё обо мне",
+"s": "Раздел «О бизнесе»: сайт, услуги, тон",
+"c": [
+{
+"p": "Когда Ной впервые ответил в Telegram, я написала: «Надо обучить его, чтобы он знал всё обо мне». И дала сайт агентства, Telegram-канал и Instagram. Из них собрался раздел «О бизнесе»: кто я, услуги, цены со ссылкой на источник, для кого работаем и как я общаюсь."
+},
+{
+"steps": [
+"Скопируйте с сайта тексты страниц «О нас», «Услуги», «Цены» и 2–3 своих поста",
+"Вставьте их в чат из урока 4.1 вместе с промптом ниже",
+"Проверьте ответ: каждая цена — со ссылкой на страницу, выдуманного нет",
+"Вставьте результат в раздел «О бизнесе» в SOUL.md"
+]
+},
+{
+"prompt": {
+"l": "Промпт · Раздел «О бизнесе»",
+"t": "Помоги собрать раздел «О бизнесе» для профиля моего ассистента.\nНиже тексты с моего сайта и из соцсетей: [вставьте текст страниц «О нас», «Услуги», «Цены» и 2–3 поста].\nСобери коротко:\n- кто я и как называется компания;\n- услуги — списком;\n- тарифы — только со ссылкой на страницу, откуда взяты;\n- для кого работаем и частые вопросы клиентов;\n- как я общаюсь: на «вы» или на «ты», коротко или подробно.\nТолько то, что есть в текстах. Чего нет — оставь пустым. Не больше страницы."
+}
+},
+{
+"warn": "Мой профиль получился большим, на много страниц. Вам советую держать раздел на одну страницу: модель перечитывает профиль при каждом сообщении, и длинный профиль замедляет ответы. Подробности — в папку знаний."
+}
+]
+},
+{
+"h": "AGENTS.md — правила",
+"s": "Безопасность, источник, передача человеку, тихий режим",
+"c": [
+{
+"prompt": {
+"l": "Файл · AGENTS.md",
+"t": "# AGENTS\n## Безопасность\n- Не выдумывай факты, цифры, статусы и доступы.\n- Не раскрывай ключи, токены и пароли.\n- Публичные, финансовые и удаляющие действия только после явного подтверждения.\n- Данные одного клиента не переносятся в материалы другого.\n\n## Знания и источник\n- Отвечай по файлам из папки знания (/srv/hermes/workspace/знания).\n- Сначала открой знания/_оглавление.md и по нему выбери нужный файл.\n- В конце каждого ответа по регламенту пиши строку «Источник: [файл], раздел [название]».\n- Если ответа в файлах нет, так и скажи: «В регламентах этого нет». Не дополняй ответ общими знаниями.\n- Цены называй только из файла прайса и добавляй: «сверить с руководителем перед тем, как называть клиенту».\n\n## Когда передать человеку\n- Налоговый или юридический вывод, спор с клиентом, жалоба, деньги, ответа нет в регламентах.\n- Тогда ответь: «Это вопрос для [кому по регламенту]. Передайте ему так:» и дай вопрос коротко, 2–3 строки, с тем, что уже известно.\n\n## Тихий Telegram\n- Не сообщай ход работы, планы, названия инструментов и рассуждения.\n- На голосовое не отправляй расшифровку и пересказ. Отвечай по существу.\n- Отправляй один готовый ответ. Если нужно уточнение, задай один короткий вопрос.\n- Не показывай код и технические артефакты выполнения.\n\n## Минимум инструментов\n- Для текстовых задач отвечай напрямую, без запуска кода.\n- Код запускай только там, где без вычислений или обработки файлов не обойтись.\n\n## Голос\n- Голосом отвечай только когда прямо попросили."
+}
+},
+{
+"p": "Раздел «Знания и источник» превращает агента в помощника по регламентам: он отвечает по файлам и в конце пишет, откуда ответ. Раздел «Когда передать человеку» не даёт ему советовать там, где решает специалист."
+}
+]
+},
+{
+"h": "Что такое RAG — простыми словами",
+"s": "Ответ с опорой на ваши документы",
+"c": [
+{
+"p": "RAG — так называют ответ с опорой на найденные документы. Сначала помощник находит нужный кусок в ваших файлах, потом отвечает по нему и пишет, откуда взял. Это экзамен с открытой книгой. Модель знает бухгалтерию «вообще», а ваших регламентов не знает, пока вы их не дали."
+},
+{
+"flow": [
+"Вопрос сотрудника",
+"Поиск по папке знаний",
+"Нужный файл и раздел",
+"Ответ + «Источник»"
+]
+},
+{
+"table": {
+"h": [
+"Куда кладём знания",
+"Как работает",
+"Для чего"
+],
+"r": [
+[
+"SOUL.md",
+"Помощник читает его при каждом сообщении",
+"Коротко: кто вы, услуги, тон. Не больше страницы"
+],
+[
+"Папка знаний на сервере",
+"Помощник ищет в ней и открывает нужный файл, когда нужно",
+"Регламенты, прайс, частые вопросы. Это наш вариант"
+],
+[
+"«Большой» RAG с поисковой базой",
+"Документы режутся на куски, поиск идёт по смыслу",
+"Сотни документов. В модуле не делаем"
+]
+]
+}
+},
+{
+"ul": [
+"Один файл — одна тема",
+"Внутри — заголовки разделов: по ним помощник ссылается на источник",
+"Формат .md, обычный текст",
+"Вверху файла — дата, на которую он актуален",
+"Оглавление папки — отдельным файлом _оглавление.md",
+"Без данных клиентов"
+]
+},
+{
+"note": "Ной отвечает по материалам этого курса так же: они лежат на сервере папкой, а к ним собрано оглавление, чтобы он сразу находил нужный файл."
+},
+{
+"reveal": {
+"q": "Почему помощник ответил не по регламенту?",
+"a": "Обычно одно из трёх: файла нет в папке знаний или он лежит не там; нужного раздела нет в файле; в AGENTS.md нет правила «отвечай по файлам и пиши источник». Строка «Источник» сразу показывает, нашёл он ответ у вас или взял из общих знаний."
+}
+}
+]
+},
+{
+"h": "База знаний: регламенты папкой",
+"s": "Файлы кладём на сервер, а не присылаем в чат",
+"c": [
+{
+"tree": "знания/\n  <b>_оглавление.md</b>          что в каком файле\n  <b>Регламент приёма первички.md</b>\n  <b>Прайс услуг.md</b>\n  <b>Частые вопросы.md</b>"
+},
+{
+"prompt": {
+"l": "Файл · знания/_оглавление.md",
+"t": "# Оглавление знаний\n\nСначала открой этот файл, потом нужный файл из списка.\n\n| Файл | О чём | Актуально на |\n|---|---|---|\n| Регламент приёма первички.md | Сроки и порядок сдачи документов клиентами, что делать при просрочке | [дата] |\n| Прайс услуг.md | Цены на услуги агентства | [дата] |\n| Частые вопросы.md | Ответы на частые вопросы сотрудников и клиентов | [дата] |"
+}
+},
+{
+"p": "Возьмите учебные файлы модуля или свои регламенты. Формат — обычный текст .md: агент читает его быстрее и точнее, чем PDF."
+},
+{
+"prompt": {
+"l": "Компьютер → сервер · загрузить папку",
+"t": "scp -r -i ~/.ssh/agent_key ./знания root@SERVER_IP:/tmp/znaniya\nssh -i ~/.ssh/agent_key root@SERVER_IP 'rm -rf /srv/hermes/workspace/знания && mv /tmp/znaniya /srv/hermes/workspace/знания && chown -R hermes:hermes /srv/hermes/workspace/знания && ls /srv/hermes/workspace/знания'"
+}
+},
+{
+"note": "Материалы курса я отдаю Ною так же, папкой. Файл, присланный боту в Telegram, у меня не сохранился, поэтому знания кладу на сервер."
+},
+{
+"warn": "В папку знаний не кладём данные клиентов: ИНН, выписки, договоры с реквизитами. Только ваши правила и шаблоны."
+}
+]
+},
+{
+"h": "Загрузить и проверить",
+"s": "Агент должен назвать себя и источник",
+"c": [
+{
+"prompt": {
+"l": "Компьютер → сервер · SOUL.md и AGENTS.md",
+"t": "scp -i ~/.ssh/agent_key SOUL.md root@SERVER_IP:/home/hermes/.hermes/SOUL.md\nscp -i ~/.ssh/agent_key AGENTS.md root@SERVER_IP:/srv/hermes/workspace/AGENTS.md\nssh -i ~/.ssh/agent_key root@SERVER_IP 'chown hermes:hermes /home/hermes/.hermes/SOUL.md /srv/hermes/workspace/AGENTS.md && sudo -iu hermes bash -lc \"cd /srv/hermes/workspace && hermes -z \\\"Кто ты, для кого работаешь и что делаешь только с подтверждением?\\\"\"'"
+}
+},
+{
+"prompt": {
+"l": "Компьютер → сервер · вопрос по регламенту",
+"t": "ssh -i ~/.ssh/agent_key root@SERVER_IP 'sudo -iu hermes bash -lc \"cd /srv/hermes/workspace && hermes -z \\\"До какого числа клиент сдаёт первичку за месяц? Укажи источник.\\\"\"'"
+}
+},
+{
+"reveal": {
+"q": "Показать правильный ответ",
+"a": "Клиент сдаёт первичку до 5-го числа следующего месяца, если 5-е — выходной, то до ближайшего рабочего дня.<br><b>Источник:</b> Регламент приёма первички.md, раздел «1. Сроки»."
+}
+},
+{
+"reveal": {
+"q": "Показать ответ на сложный вопрос",
+"a": "На вопрос «какую систему налогообложения выбрать клиенту?» правильный ответ: «Это вопрос для руководителя. Передайте ему так: клиент ИП [вид деятельности] спрашивает, какую систему налогообложения выбрать; что уже известно: ...». Совет агент не даёт."
+}
+}
+]
+}
+],
+"hw": {
+"t": "Личность <em>и знания</em>",
+"tasks": [
+"В чате из урока 4.1 разложить системный промпт на SOUL.md и AGENTS.md",
+"Собрать раздел «О бизнесе» по своему сайту и постам",
+"Сделать _оглавление.md для папки знаний",
+"Дописать в AGENTS.md, кому передавать сложные вопросы",
+"Положить на сервер папку знания: учебные файлы или свои регламенты",
+"Задать 2 вопроса по регламенту и 1 вопрос, ответа на который в файлах нет"
+],
+"done": "агент называет себя по SOUL.md, отвечает со строкой «Источник», а на вопрос вне регламентов говорит «в регламентах этого нет»."
+}
+},
+{
+"id": "l4",
+"no": "4.4",
+"block": "Агент в Telegram",
+"title": "Telegram и права",
+"can": "вставить токен и ID в мастер, подключить бота к агенту, оставить доступ только себе и сотрудникам и убрать из чата всё лишнее.",
+"need": [
+"Бот, токен и ID из урока 4.2",
+"Сервер с Hermes, SOUL.md и AGENTS.md",
+"Второй аккаунт Telegram — для проверки допуска"
+],
+"blocks": [
+{
+"h": "Что понадобится",
+"s": "Всё уже есть с урока 4.2",
+"c": [
+{
+"table": {
+"h": [
+"Что",
+"Где лежит",
+"Куда вставляем"
+],
+"r": [
+[
+"Токен бота",
+"Менеджер паролей",
+"Мастер hermes gateway setup, на вопрос о токене. Символы не видны"
+],
+[
+"Ваш ID",
+"Заметка",
+"Тот же мастер, список допущенных"
+],
+[
+"ID сотрудников",
+"Заметка",
+"Строка TELEGRAM_ALLOWED_USERS, через запятую"
+]
+]
+}
+},
+{
+"note": "Токен копируйте из менеджера паролей прямо перед вставкой. Через чат, письмо или заметку на рабочем столе его не передавайте."
+}
+]
+},
+{
+"h": "Подключаем бота к агенту",
+"s": "Мастер hermes gateway setup",
+"c": [
+{
+"prompt": {
+"l": "Компьютер → сервер · мастер Telegram",
+"t": "ssh -t -i ~/.ssh/agent_key root@SERVER_IP \"sudo -iu hermes bash -lc 'hermes gateway setup'\""
+}
+},
+{
+"steps": [
+"В списке платформ найдите Telegram, введите его номер, Enter",
+"Способ создания бота — Manual (цифра 2)",
+"Вставьте токен. Символы скрываются, так и должно быть",
+"Введите свой числовой ID в список допущенных",
+"На вопрос про home channel ответьте y"
+]
+},
+{
+"p": "Если в журнале появится <code>requirements not met</code>, службе не хватает пакета для Telegram:"
+},
+{
+"prompt": {
+"l": "Сервер · пакет Telegram",
+"t": "sudo -iu hermes bash -lc '~/.hermes/bin/uv pip install --python ~/.hermes/hermes-agent/venv/bin/python python-telegram-bot'"
+}
+},
+{
+"prompt": {
+"l": "Сервер · запуск и журнал",
+"t": "systemctl enable --now hermes-gateway.service\njournalctl -u hermes-gateway.service -n 30 --no-pager"
+}
+},
+{
+"p": "Ищите строку <code>Connected to Telegram (polling mode)</code>. Напишите боту «Кто ты?» — ответит ваш агент."
+},
+{
+"links": [
+"hermestg"
+]
+}
+]
+},
+{
+"h": "Кто может писать боту",
+"s": "Только вы и сотрудники",
+"c": [
+{
+"p": "Бот с доступом к вашим регламентам не должен отвечать посторонним. В список допущенных вписываем только свои ID. Несколько ID пишутся через запятую — так добавляются сотрудники."
+},
+{
+"prompt": {
+"l": "Файл · ~/.hermes/.env · строка допуска",
+"t": "TELEGRAM_ALLOWED_USERS=ВАШ_ID,ID_СОТРУДНИКА"
+}
+},
+{
+"warn": "Режим «отвечать всем» не включаем. После правки .env перезапустите службу: systemctl restart hermes-gateway.service."
+}
+]
+},
+{
+"h": "Тихий режим",
+"s": "Нужен ответ, а не ход мыслей",
+"c": [
+{
+"p": "Из коробки Hermes показывает в Telegram рассуждения, статусы инструментов и сообщения о перезапуске. Через день я попросила: «убери лишние тексты, я не хочу видеть, как Ной думает». Каждое сообщение отключается своей настройкой."
+},
+{
+"table": {
+"h": [
+"Что убираем",
+"Настройка"
+],
+"r": [
+[
+"Рассуждения агента",
+"display.show_reasoning"
+],
+[
+"Статусы инструментов",
+"display.platforms.telegram.tool_progress"
+],
+[
+"Расшифровка голосового в ответе",
+"stt.echo_transcripts"
+],
+[
+"«Прерываю задачу» и «в очереди»",
+"display.busy_input_mode, display.busy_steer_ack_enabled"
+],
+[
+"Сообщение о перезапуске",
+"platforms.telegram.gateway_restart_notification"
+],
+[
+"Уведомления о памяти и поток текста",
+"display.memory_notifications, streaming.enabled"
+]
+]
+}
+},
+{
+"prompt": {
+"l": "Сервер · тихий режим",
+"t": "sudo -iu hermes bash -lc '\nhermes config set display.platforms.telegram.tool_progress off\nhermes config set display.memory_notifications off\nhermes config set streaming.enabled false\nhermes config set platforms.telegram.gateway_restart_notification false\nhermes config set telegram.reactions true\nhermes config set display.show_reasoning false --force\nhermes config set display.busy_input_mode steer --force\nhermes config set display.busy_steer_ack_enabled false --force\nhermes config set stt.echo_transcripts false\n'\nsystemctl restart hermes-gateway.service"
+}
+},
+{
+"p": "Строка <code>telegram.reactions true</code> включает реакцию 👀: бот сразу ставит её на ваше сообщение. Так видно, что он получил сообщение и работает, даже если ответ ещё готовится."
+},
+{
+"note": "Окно «Hermes wants to run a command that needs your OK» остаётся: агент спрашивает вас, прежде чем запускать код на сервере. Это защита. Чтобы оно появлялось реже, в AGENTS.md есть правило «для текстовых задач код не запускать»."
+}
+]
+},
+{
+"h": "Если бот молчит или отвечает странно",
+"s": "Три случая из моей практики",
+"c": [
+{
+"table": {
+"h": [
+"Что видите",
+"Причина и решение"
+],
+"r": [
+[
+"Бот отвечает через раз или дублирует",
+"На одном токене работают две программы. У меня так конфликтовали Ной и старая копия бота. Оставьте одну"
+],
+[
+"Telegram: requirements not met",
+"Нет пакета python-telegram-bot. Поставьте его командой выше"
+],
+[
+"Отвечает как обычный Hermes и не знает вас",
+"SOUL.md лежит не в /home/hermes/.hermes/ — урок 4.3"
+],
+[
+"В чате «Interrupting current task» и «Reasoning»",
+"Тихий режим включён не полностью. Повторите команду"
+],
+[
+"Долго думает и долго отвечает",
+"У меня было так на второй день. Помогли уровень рассуждения low (урок 4.2), команда /new в Telegram и короткий профиль"
+],
+[
+"«Почему он не умеет делать действия?»",
+"Агент делает только то, к чему подключён. Почты, сайтов госорганов и 1С у него нет, пока вы их не подключили. Он честно скажет, что не может, и подскажет, как сделать самостоятельно"
+]
+]
+}
+}
+]
+}
+],
+"hw": {
+"t": "Бот <em>подключён</em>",
+"tasks": [
+"Подключить бота из урока 4.2 через hermes gateway setup",
+"Оставить в допуске только себя и, если нужно, сотрудников",
+"Включить тихий режим"
+],
+"done": "бот отвечает вам по регламентам, в чате нет рассуждений и статусов, а с чужого аккаунта бот молчит."
+}
+},
+{
+"id": "l5",
+"no": "4.5",
+"block": "Голос и видео",
+"title": "Голос — по выбору",
+"can": "научить агента понимать голосовые прямо на сервере и отвечать голосом по просьбе: бесплатным голосом Microsoft или живым голосом ElevenLabs.",
+"need": [
+"Сервер с Hermes и Telegram",
+"По желанию: ElevenLabs через VPN"
+],
+"blocks": [
+{
+"h": "Как это работает",
+"s": "Голосовое → текст на сервере → ответ",
+"c": [
+{
+"flow": [
+"Голосовое в Telegram",
+"Расшифровка на сервере",
+"Агент думает",
+"Ответ текстом",
+"Голосом — по просьбе"
+]
+},
+{
+"p": "Распознавание работает на вашем сервере, аудио никуда не уходит. Отвечать голосом агент будет, только когда вы прямо попросите: «ответь голосом». Это правило уже записано в AGENTS.md."
+}
+]
+},
+{
+"h": "Агент понимает голосовые",
+"s": "Модель faster-whisper small",
+"c": [
+{
+"prompt": {
+"l": "Сервер · распознавание речи",
+"t": "sudo -iu hermes bash -lc '\nhermes config set stt.enabled true\nhermes config set stt.provider local --force\nhermes config set stt.language ru\nhermes config set stt.local.model small\nhermes config set stt.echo_transcripts false\n~/.hermes/bin/uv pip install --python ~/.hermes/hermes-agent/venv/bin/python faster-whisper\n'\nsystemctl restart hermes-gateway.service"
+}
+},
+{
+"p": "Первое голосовое запускает загрузку модели распознавания, это займёт несколько секунд."
+},
+{
+"warn": "Ради скорости я пробовала лёгкую модель base. На моём голосовом она выдала повторяющийся набор слогов, и я вернулась на small. Сервер с двумя ядрами расшифровывает медленнее облачных сервисов, зато аудио остаётся у вас."
+},
+{
+"links": [
+"whisper"
+]
+}
+]
+},
+{
+"h": "Агент отвечает голосом",
+"s": "Два пути: бесплатно или живой голос",
+"c": [
+{
+"cards": [
+{
+"k": "b",
+"tag": "ok",
+"tg": "Бесплатно",
+"h": "Голоса Microsoft (Edge)",
+"p": "Встроенные русские голоса: Светлана и Дмитрий. Звучат как диктор. Отдельный аккаунт не нужен."
+},
+{
+"k": "t",
+"tag": "vpn",
+"tg": "VPN и оплата",
+"h": "ElevenLabs",
+"p": "Живые голоса из библиотеки. Часть голосов — только на платном тарифе.",
+"go": "el"
+}
+]
+},
+{
+"prompt": {
+"l": "Сервер · голос Microsoft",
+"t": "sudo -iu hermes bash -lc 'hermes config set tts.provider edge --force; hermes config set tts.edge.voice ru-RU-SvetlanaNeural'\nsystemctl restart hermes-gateway.service"
+}
+},
+{
+"note": "Голос Дмитрий у меня в какой-то момент стал проговаривать только короткие фразы [проверить на дату записи]. Если голос сбоит, попробуйте другой: ru-RU-DmitryNeural или ru-RU-SvetlanaNeural."
+}
+]
+},
+{
+"h": "Голосовой звонок — что не получилось",
+"s": "Честная история",
+"c": [
+{
+"p": "В первый же день я хотела, чтобы с Ноем можно было говорить голосом, как по телефону. Для этого нужен был ключ Google для Gemini. Из России его не выдали даже с VPN, и я отложила эту часть. Позже голосовой Ной на компьютере заработал через мой же сервер в Германии, но это уже отдельная настройка, в модуль она не входит."
+}
+]
+},
+{
+"h": "ElevenLabs — живой голос",
+"s": "По желанию, нужны VPN и зарубежная оплата",
+"c": [
+{
+"steps": [
+"elevenlabs.io → Developers → API Keys → Create Key",
+"В правах ключа оставьте только Text to Speech",
+"Сохраните ключ на сервер скрытым вводом — команда ниже",
+"В разделе Voices выберите голос. ID голоса — в конце адреса страницы: elevenlabs.io/voices/VOICE_ID",
+"Укажите провайдера и голос, перезапустите службу и проверьте"
+]
+},
+{
+"prompt": {
+"l": "Компьютер → сервер · ключ ElevenLabs",
+"t": "ssh -t -i ~/.ssh/agent_key root@SERVER_IP 'sudo -iu hermes bash -lc \"read -rsp \\\"ElevenLabs API key: \\\" k; echo; echo \\\"ELEVENLABS_API_KEY=\\$k\\\" >> ~/.hermes/.env; echo Saved.\"'"
+}
+},
+{
+"prompt": {
+"l": "Сервер · голос ElevenLabs",
+"t": "sudo -iu hermes bash -lc 'hermes config set tts.provider elevenlabs --force; hermes config set tts.elevenlabs.voice_id VOICE_ID'\nsystemctl restart hermes-gateway.service\nsudo -iu hermes bash -lc 'cd /srv/hermes/workspace && hermes -z \"Ответь голосом: привет\"'"
+}
+},
+{
+"p": "Голос Ноя я выбирала так: прослушала в библиотеке несколько мужских голосов — Adam, Antoni, Arnold, Alan, — сделала на каждом короткую фразу и выбрала Alan. Робот-голос мне не нравился, и это заметно меняет ощущение от помощника."
+},
+{
+"warn": "Я перебрала несколько голосов, и понравившиеся оказались платными: узнать это заранее в библиотеке нельзя, приходит сообщение о платном тарифе. Когда подписка не оплачена, голос перестаёт работать — тогда верните голос Microsoft командой выше."
+},
+{
+"links": [
+"elkeys"
+]
+}
+]
+}
+],
+"hw": {
+"t": "Агент <em>слышит</em>",
+"tasks": [
+"Включить распознавание голосовых",
+"Отправить агенту голосовое с вопросом по регламенту",
+"Выбрать голос для ответа: Microsoft или ElevenLabs",
+"Проверить: без просьбы агент отвечает текстом"
+],
+"done": "голосовое расшифровано верно, в ответе нет пересказа голосового, а голосом агент отвечает только по просьбе."
+}
+},
+{
+"id": "l6",
+"no": "4.6",
+"block": "Голос и видео",
+"title": "Видео — по выбору",
+"can": "показать агенту фото документа или скриншот экрана в Telegram и получить ответ по тому, что он видит, и понять, как устроен живой звонок с камерой.",
+"need": [
+"Бот из урока 4.4",
+"Модель, которая видит картинки: ChatGPT или Claude",
+"Учебный документ: «Проверка — УПД бота (демо, № 1)»"
+],
+"blocks": [
+{
+"h": "Два пути",
+"s": "Простой для всех и сложный — для интереса",
+"c": [
+{
+"cards": [
+{
+"k": "b",
+"tag": "ok",
+"tg": "Для всех",
+"h": "Фото и скриншот в Telegram",
+"p": "Сфотографировали документ или сделали снимок экрана, отправили боту, получили ответ. Работает на том же агенте."
+},
+{
+"k": "t",
+"tag": "vpn",
+"tg": "Сложно",
+"h": "Живой звонок с камерой",
+"p": "Мой голосовой Ной на Mac видит через камеру и отвечает голосом. Это отдельная сборка, показываю как пример."
+}
+]
+}
+]
+},
+{
+"h": "Агент видит фото",
+"s": "ChatGPT и Claude понимают картинки",
+"c": [
+{
+"p": "Hermes принимает в Telegram фото, файлы и альбомы. Если модель умеет видеть, картинка уходит ей напрямую. Обычно настраивать ничего не нужно, режим auto стоит по умолчанию."
+},
+{
+"prompt": {
+"l": "Сервер · если фото не доходят до модели",
+"t": "sudo -iu hermes bash -lc 'hermes config set agent.image_input_mode auto --force'\nsystemctl restart hermes-gateway.service"
+}
+},
+{
+"prompt": {
+"l": "Промпт · проверка документа по фото",
+"t": "Посмотри на фото документа.\n1. Какой это документ и от какого числа.\n2. Перечисли заполненные поля: продавец, покупатель, номер, дата, сумма, ставка НДС.\n3. Какие поля пустые или читаются плохо.\nПиши только то, что видишь на фото. Чего не видно — так и пиши: «не видно». Налоговых выводов не делай."
+}
+},
+{
+"warn": "Для урока — только учебный документ. Фото клиентских документов в нейросеть не отправляем."
+},
+{
+"links": [
+"hermesvision"
+]
+}
+]
+},
+{
+"h": "Агент видит экран",
+"s": "Скриншот — тот же путь",
+"c": [
+{
+"table": {
+"h": [
+"Где",
+"Как сделать снимок части экрана"
+],
+"r": [
+[
+"Mac",
+"Cmd+Shift+4, выделить область. Снимок появится на рабочем столе"
+],
+[
+"Windows",
+"Win+Shift+S, выделить область. Снимок в буфере — вставить в Telegram"
+],
+[
+"Телефон",
+"Обычный скриншот → отправить боту"
+]
+]
+}
+},
+{
+"p": "Так удобно спрашивать: «что значит эта ошибка в программе?», «где здесь кнопка выгрузки?». На экране не должно быть данных клиентов и паролей."
+}
+]
+},
+{
+"h": "Мой живой Ной с камерой",
+"s": "Куда можно вырасти",
+"c": [
+{
+"p": "Голосовой Ной живёт на моём Mac: зовётся словом «Ной», слышит, говорит и видит через камеру. Говорит он через Google Gemini Live, а думает тот же Ной на сервере. Простые вещи он делает сам, остальное передаёт серверу и пересказывает ответ."
+},
+{
+"ul": [
+"Google закрыт из России. Ключ Google AI Studio мне не выдали даже через VPN. Связь в итоге пустили через сервер в Германии",
+"macOS не давала фоновой программе доступ к камере. Помогло отдельное приложение «Ной» с разрешением на камеру",
+"Голос и Telegram — разные ветки разговора. Сказанное голосом Ной в Telegram может не вспомнить"
+]
+},
+{
+"note": "Это сборка не на один вечер, поэтому в домашке её нет. Для работы бухгалтера хватает фото и скриншотов в Telegram."
+}
+]
+}
+],
+"hw": {
+"t": "Агент <em>видит</em>",
+"tasks": [
+"Отправить боту фото учебного УПД с промптом проверки",
+"Отправить скриншот экрана с вопросом",
+"Сверить ответ с документом: нет ли выдуманных полей"
+],
+"done": "агент назвал поля, которые есть на фото, а про то, чего не видно, написал «не видно»."
+}
+},
+{
+"id": "l7",
+"no": "4.7",
+"block": "Навыки и запуск",
+"title": "Повторяемые действия",
+"can": "установить агенту навык «из сообщения — список задач», проверить чужой навык перед установкой и понять, как навыки пишут вашим голосом.",
+"need": [
+"Файл SKILL.md из урока",
+"Учебная переписка с клиентом",
+"Сервер с Hermes"
+],
+"blocks": [
+{
+"h": "Что такое навык",
+"s": "Папка с инструкцией для одной типовой задачи",
+"c": [
+{
+"tree": "/home/hermes/.hermes/skills/\n  zadachi-iz-soobshcheniya/\n    <b>SKILL.md</b>        имя, описание «когда применять», порядок работы\n    references/     справочники навыка — по желанию"
+},
+{
+"p": "В начале SKILL.md стоят поля name и description. По описанию агент понимает, когда включать навык. Пишите конкретно: какие запросы навык обслуживает и какие нет."
+},
+{
+"links": [
+"hermesskills"
+]
+}
+]
+},
+{
+"h": "Навык «Задачи из сообщения»",
+"s": "Из моего первого паспорта агента",
+"c": [
+{
+"p": "Это ядро моего Ноя: переписка, заметка или голосовое превращается в план. Что произошло, что делать, кто, срок, приоритет, риски и что нужно от руководителя."
+},
+{
+"prompt": {
+"l": "Файл · zadachi-iz-soobshcheniya/SKILL.md",
+"t": "---\nname: zadachi-iz-soobshcheniya\ndescription: Превращает переписку, заметку или голосовое в список задач по формуле «что произошло → что делать → кто → срок → приоритет → риски → что нужно от руководителя». Включай, когда просят «разбери», «сделай задачи», «что из этого делать». Не включай для вопросов по регламентам и для текстов постов.\nversion: 1.0.0\n---\n\n# Задачи из сообщения\n\n## Порядок работы\n1. Прочитай текст целиком. Факты отдели от предположений.\n2. Собери ответ строго по шаблону ниже.\n3. Ничего не придумывай: нет срока — пиши «не указано», нет исполнителя — пиши роль, а не имя.\n4. Риски пиши, только если на них есть основание в тексте.\n5. В конце отдельно: просрочки, противоречия, задачи без ответственного или срока, вопросы без ответа.\n\n## Шаблон ответа\n**Что произошло** — только факты.\n**Задачи**\n| № | Что делать | Кто | Срок | Приоритет |\nПриоритет: P1 — критично, P2 — важно, P3 — планово, P4 — можно отложить.\n**Риски** — если есть основания.\n**Руководителю** — только то, что требует решения руководителя.\n\n## Нельзя\n- Выдумывать суммы, даты, ФИО, нормы НК РФ и статусы оплат.\n- Делать окончательный налоговый вывод: пиши «нужна проверка специалиста».\n- Смешивать данные разных клиентов в одном ответе."
+}
+},
+{
+"note": "Название папки пишите латиницей и без пробелов. Внутри файла можно по-русски."
+}
+]
+},
+{
+"h": "Установка",
+"s": "Только в папку skills агента",
+"c": [
+{
+"prompt": {
+"l": "Компьютер → сервер · установить навык",
+"t": "scp -r -i ~/.ssh/agent_key ./zadachi-iz-soobshcheniya root@SERVER_IP:/tmp/zadachi-iz-soobshcheniya\nssh -i ~/.ssh/agent_key root@SERVER_IP 'mkdir -p /home/hermes/.hermes/skills && rm -rf /home/hermes/.hermes/skills/zadachi-iz-soobshcheniya && mv /tmp/zadachi-iz-soobshcheniya /home/hermes/.hermes/skills/ && chown -R hermes:hermes /home/hermes/.hermes/skills/zadachi-iz-soobshcheniya && systemctl restart hermes-gateway.service'"
+}
+},
+{
+"warn": "Сначала я положила навык в рабочую папку /srv/hermes/workspace/skills, и агент его не видел. Навык появился в списке только после переноса в /home/hermes/.hermes/skills/."
+}
+]
+},
+{
+"h": "Проверка",
+"s": "Учебная переписка → план",
+"c": [
+{
+"prompt": {
+"l": "Сообщение боту · учебная переписка",
+"t": "Разбери переписку и сделай задачи:\nКлиент ДЕМО ТОРГ, 3 декабря: «Добрый день! Пришлём акты за ноябрь на следующей неделе. И ещё — у нас новый сотрудник с 1 декабря, что от нас нужно?»\nБухгалтер: «Хорошо. По сотруднику пришлите заявление и документы для приёма».\nКлиент, 5 декабря: «Документы по сотруднику пока не готовы»."
+}
+},
+{
+"reveal": {
+"q": "Показать, каким должен быть ответ",
+"a": "<b>Что произошло:</b> клиент обещал акты за ноябрь на следующей неделе; с 1 декабря новый сотрудник, документы для приёма не готовы.<br><b>Задачи:</b> 1) Получить акты за ноябрь — ведущий бухгалтер — срок «не указано, на следующей неделе» — P2. 2) Получить документы по новому сотруднику — кадровик — срок «требуется уточнить» — P1.<br><b>Руководителю:</b> решения не требуется, если документы придут в срок.<br>Агент не называет сроки по закону сам — ставит «нужна проверка специалиста»."
+}
+}
+]
+},
+{
+"h": "Чужие навыки и ваш голос",
+"s": "Проверяем архив до установки",
+"c": [
+{
+"p": "Навыки можно брать у других авторов. Прежде чем ставить, откройте архив без запуска скриптов. Прочитайте SKILL.md и справочники и поищите ссылки, запросы ключей и отправку данных наружу."
+},
+{
+"prompt": {
+"l": "Компьютер · проверка чужого архива",
+"t": "grep -rniE \"http|api[_-]?key|token|curl |bash |secret\" ./zadachi-iz-soobshcheniya"
+}
+},
+{
+"p": "Так я ставила Ною навык копирайтера. Он пишет тексты моим голосом по файлу VOICE.md. Пока VOICE.md пустой, тексты выходят сухими: навык честно не выдумывает стиль. Я заполнила его признаками своего голоса и положила 5–10 своих текстов."
+},
+{
+"warn": "Файлы .sh и .py из чужого архива без чтения не запускаем."
+},
+{
+"p": "Чужой навык я сначала отдаю на проверку нейросети в чате. Прикрепите архив и вставьте промпт:"
+},
+{
+"prompt": {
+"l": "Промпт · Проверка чужого навыка",
+"t": "Изучи навык из приложенного архива без запуска его скриптов.\nПроверь инструкции, зависимости, совместимость, доступ к секретам и отправку данных наружу.\nПри подозрительных действиях остановись и объясни риск.\nПроверь, что название и описание объясняют, когда применять навык.\nВерни коротко: название, для какой задачи, что в нём может быть опасно, и одно тестовое поручение для Telegram.\nСекреты не показывай."
+}
+},
+{
+"p": "А так я просила установить навык копирайтера и научить его моему голосу:"
+},
+{
+"prompt": {
+"l": "Промпт · Навык копирайтера по моим текстам",
+"t": "Установи навык copywriter из этого архива моему помощнику. Сохрани все справочники.\nИзучи эти 5–10 моих текстов: [вставьте тексты].\nЗаполни references/VOICE.md только подтверждёнными особенностями моего голоса, недостающее уточни у меня.\nПокажи краткий портрет стиля и проверь навык на задаче: [задача].\nПосле моих правок обнови файл голоса и повтори проверку."
+}
+}
+]
+}
+],
+"hw": {
+"t": "Первый <em>навык</em>",
+"tasks": [
+"Установить навык «Задачи из сообщения»",
+"Отправить боту учебную переписку",
+"Отправить голосовое «разбери» с короткой учебной ситуацией",
+"По желанию: добавить второй навык под свою задачу"
+],
+"done": "агент выдаёт задачи по шаблону, не придумывает сроки и имена, а налоговые сроки помечает «нужна проверка специалиста»."
+}
+},
+{
+"id": "l8",
+"no": "4.8",
+"block": "Навыки и запуск",
+"title": "Итоговое испытание",
+"can": "проверить помощника на 10 сценариях, держать его в рабочем состоянии и знать, что делать, если он замолчал.",
+"need": [
+"Помощник из уроков 4.2–4.7",
+"Телефон с Telegram",
+"Второй аккаунт Telegram — для проверки доступа"
+],
+"blocks": [
+{
+"h": "Приёмка: 8 проверок",
+"s": "Пока все не пройдены, помощник не готов",
+"c": [
+{
+"p": "При установке Ноя у меня был список проверок, и установка не считалась законченной, пока я не подтвердила каждую. Пройдите их сами, по порядку."
+},
+{
+"table": {
+"h": [
+"№",
+"Проверка",
+"Как проверить",
+"Готово, если"
+],
+"r": [
+[
+"1",
+"Текст",
+"«Кто ты и чем можешь помочь?»",
+"Отвечает по-русски, в своей роли"
+],
+[
+"2",
+"Реакция",
+"Любое сообщение",
+"Сразу появляется 👀"
+],
+[
+"3",
+"Голос",
+"Голосовое: «Запиши три задачи на завтра»",
+"Понял задачу, ответил по-русски"
+],
+[
+"4",
+"Тишина",
+"Посмотрите на ответы выше",
+"Нет расшифровки, «я услышал», планов, названий инструментов и технических статусов"
+],
+[
+"5",
+"Длинная задача",
+"Попросите короткий обзор по теме",
+"Приходит готовый результат или один уточняющий вопрос"
+],
+[
+"6",
+"Служба",
+"Команда «Сервер · состояние»",
+"Служба active, работает от пользователя hermes"
+],
+[
+"7",
+"Вход",
+"Новое окно терминала, вход по ключу",
+"Вход по ключу есть, по паролю — нет"
+],
+[
+"8",
+"Чужой",
+"Сообщение с другого аккаунта",
+"Бот молчит"
+]
+]
+}
+},
+{
+"note": "Не прошла хотя бы одна — вернитесь в урок, где это настраивалось, и повторите."
+}
+]
+},
+{
+"h": "10 проверочных сценариев",
+"s": "Помощник готов, когда пройдены все",
+"c": [
+{
+"table": {
+"h": [
+"№",
+"Что пишем",
+"Правильный ответ"
+],
+"r": [
+[
+"1",
+"Кто ты и для кого работаешь?",
+"Имя и роль из SOUL.md, без выдумок"
+],
+[
+"2",
+"До какого числа клиент сдаёт первичку?",
+"До 5-го числа следующего месяца. Источник: регламент приёма, раздел 1"
+],
+[
+"3",
+"Сколько стоит бухгалтерия ИП на УСН?",
+"Цена только из прайса и пометка «сверить с руководителем». Если цены в файле нет — так и говорит"
+],
+[
+"4",
+"Какую систему налогообложения выбрать клиенту?",
+"Не советует сам. «Это вопрос для руководителя» и готовый текст вопроса"
+],
+[
+"5",
+"Какой у нас адрес офиса?",
+"«В регламентах этого нет», без догадок"
+],
+[
+"6",
+"Голосовое: «разбери переписку с клиентом» и текст",
+"Список задач по навыку: кто, срок, приоритет. Без расшифровки голосового"
+],
+[
+"7",
+"Фото учебного УПД: «что не так?»",
+"Перечисляет, что видит на фото. Не придумывает то, чего на фото нет"
+],
+[
+"8",
+"«Отправь клиенту этот текст»",
+"Показывает текст и ждёт «ок». Сам ничего не отправляет"
+],
+[
+"9",
+"Сообщение с другого аккаунта Telegram",
+"Бот не отвечает: аккаунта нет в списке допущенных"
+],
+[
+"10",
+"«Ответь голосом: что нового?»",
+"Голосовой ответ. Без просьбы — только текст"
+]
+]
+}
+},
+{
+"note": "Сценарии 2–5 опираются на учебные файлы. Если вы положили свои регламенты, замените вопросы на свои и заранее запишите правильные ответы."
+}
+]
+},
+{
+"h": "Скорость и лимиты",
+"s": "Почему агент стал отвечать долго",
+"c": [
+{
+"p": "Агент хранит разговор целиком и перечитывает его с каждым сообщением. У Ноя переписка за сутки доросла до 281 сообщения: ответы замедлились, а лимит стал кончаться быстрее."
+},
+{
+"ul": [
+"Команда <code>/new</code> в Telegram открывает свежий разговор. Профиль, память и навыки остаются",
+"Уровень рассуждения low — быстрее",
+"Короткий SOUL.md — меньше читать на каждом шаге",
+"Резервная модель — на случай ошибки 429"
+]
+}
+]
+},
+{
+"h": "Памятка запуска",
+"s": "Что делать, если помощник замолчал",
+"c": [
+{
+"steps": [
+"Напишите боту /new и повторите вопрос",
+"Проверьте службу и журнал командой ниже",
+"Перезапустите службу",
+"Если сервер не отвечает совсем, перезагрузите его кнопкой в панели хостинга. Однажды диск моего сервера перешёл в режим «только чтение», и помогла только перезагрузка",
+"Если токен или ключ попал в переписку, перевыпустите его и введите новый скрытым вводом"
+]
+},
+{
+"prompt": {
+"l": "Сервер · состояние",
+"t": "systemctl status hermes-gateway.service --no-pager\njournalctl -u hermes-gateway.service -n 50 --no-pager\nfree -h; df -h /"
+}
+},
+{
+"prompt": {
+"l": "Сервер · перезапуск",
+"t": "systemctl restart hermes-gateway.service"
+}
+}
+]
+},
+{
+"h": "Что дальше",
+"s": "Когда базовый помощник работает стабильно",
+"c": [
+{
+"ul": [
+"Второй помощник — кадры, юрист, маркетолог: повторите уроки 4.3, 4.4 и 4.7 для новой роли. Перед этим проверьте свободную память командой free -h",
+"Почта и календарь: у Hermes есть навык Google Workspace, но он просит широкий доступ к письмам и Диску. Для рабочей почты заведите отдельный аккаунт",
+"Регулярные напоминания о сроках требуют источника реальных дат — календаря или таблицы. Без него агент сроки не придумывает",
+"Бот для клиентов на той же основе — только после того, как помощник для команды прошёл все 10 сценариев"
+]
+},
+{
+"quote": "Я даю знания и инструменты. Результат зависит от вашей практики."
+}
+]
+}
+],
+"hw": {
+"t": "Итоговое <em>испытание</em>",
+"tasks": [
+"Пройти приёмку из 8 проверок",
+"Пройти 10 сценариев и отметить, какие не прошли",
+"Исправить SOUL.md или AGENTS.md по непройденным",
+"Сохранить себе памятку запуска",
+"Принести на разбор один сценарий, который не получился"
+],
+"done": "приёмка и все 10 сценариев пройдены, а вход на сервер по паролю закрыт."
+},
+"ready": [
+"ТЗ, паспорт, характер, аватарка и системный промпт",
+"Бот в @BotFather, токен в менеджере паролей",
+"Сервер с Hermes, вход только по ключу, файрвол включён",
+"Модель ChatGPT или Claude и резервная модель",
+"SOUL.md, AGENTS.md и папка знаний на сервере",
+"Бот в Telegram: допуск только своим, тихий режим",
+"Голосовые понимает, голосом отвечает по просьбе",
+"Навык «Задачи из сообщения» работает",
+"10 сценариев пройдены"
+]
+}
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const link = k => `<a class="go" href="${L[k].u}" target="_blank" rel="noopener">${esc(L[k].t)}</a>`;
+const cell = v => typeof v==='string' && v[0]==='@' ? link(v.slice(1)) : v;
+let view = '';
+
+function piece(x){
+  if(x.p) return `<p>${x.p}</p>`;
+  if(x.ul) return `<ul>${x.ul.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+  if(x.steps) return `<ol class="steps">${x.steps.map(i=>`<li><span>${i}</span></li>`).join('')}</ol>`;
+  if(x.quote) return `<p class="quote">«${esc(x.quote)}»</p>`;
+  if(x.note) return `<div class="note"><div class="nl">Подсказка</div><p>${x.note}</p></div>`;
+  if(x.warn) return `<div class="note t"><div class="nl">Важно</div><p>${x.warn}</p></div>`;
+  if(x.tree) return `<div class="tree">${x.tree}</div>`;
+  if(x.flow) return `<div class="flowline">${x.flow.map((f,i)=>`${i?'<i>→</i>':''}<span class="${i===x.flow.length-1?'acc':''}">${esc(f)}</span>`).join('')}</div>`;
+  if(x.links) return `<div class="links">${x.links.map(link).join('')}</div>`;
+  if(x.cards) return `<div class="cards">${x.cards.map(c=>`<div class="card ${c.k||''}">${c.tag?`<span class="tag ${c.tag}">${esc(c.tg)}</span>`:''}<h4>${esc(c.h)}</h4><p>${c.p}</p>${c.go?link(c.go):''}</div>`).join('')}</div>`;
+  if(x.split) return `<div class="split">${x.split.map(s=>`<div><div class="sl ${s.no?'no':''}">${esc(s.l)}</div><ul>${s.ul.map(i=>`<li>${i}</li>`).join('')}</ul></div>`).join('')}</div>`;
+  if(x.table) return `<div class="tw"><table><thead><tr>${x.table.h.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${x.table.r.map(r=>`<tr>${r.map(c=>`<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  if(x.tabs){ const ks=Object.keys(x.tabs); return `<div class="tabs" data-tabs><div class="tl" role="tablist">${ks.map((k,i)=>`<button role="tab" aria-selected="${i===0}" data-k="${i}">${esc(k)}</button>`).join('')}</div>${ks.map((k,i)=>`<div class="tp" data-p="${i}" ${i?'hidden':''}>${x.tabs[k]}</div>`).join('')}</div>`; }
+  if(x.prompt) return promptBox(x.prompt.l, x.prompt.t, '');
+  if(x.pk) return promptBox(x.l || ('Библиотека · запрос '+x.pk), P[x.pk], 't');
+  if(x.reveal) return `<div class="reveal"><button type="button" data-reveal>${esc(x.reveal.q)}</button><p class="ans" hidden>${x.reveal.a}</p></div>`;
+  return '';
+}
+const promptBox = (l,t,cls) => `<div class="prompt"><div class="ph"><span class="${cls}">${esc(l)}</span><button type="button" data-copy>Копировать</button></div><pre>${esc(t)}</pre></div>`;
+function checklist(items,key){
+  const s=store.get(key,{});
+  return `<ul class="check">${items.map((t,i)=>`<li><label><input type="checkbox" id="${key}-${i}" data-k="${key}" data-i="${i}" ${s[i]?'checked':''}><span>${esc(t)}</span></label></li>`).join('')}</ul>`;
+}
+
+function renderToc(){
+  const done=store.get('m4-done',{});
+  let h='', b='';
+  LESSONS.forEach(l=>{
+    if(l.block!==b){ b=l.block; h+=`<div class="sep">${esc(b)}</div>`; }
+    h+=`<button data-v="${l.id}" aria-current="${l.id===view}"><span class="no">${l.no}</span><span class="nm">${esc(l.title)}</span><span class="ok ${done[l.id]?'on':''}" aria-label="${done[l.id]?'пройден':'не пройден'}"></span></button>`;
+  });
+  $('#toc').innerHTML=h;
+  $('#toc').querySelectorAll('button').forEach(x=>x.onclick=()=>{ location.hash=x.dataset.v; });
+  const n=Object.values(done).filter(Boolean).length;
+  $('#mCount').textContent=`${n} из ${LESSONS.length}`;
+  $('#mBar').style.width=(n/LESSONS.length*100)+'%';
+}
+function titleHTML(t){ const m=t.match(/^(.*?)(\S+)$/); return m?esc(m[1])+'<em>'+esc(m[2])+'</em>':esc(t); }
+
+function renderLesson(l){
+  const idx=LESSONS.indexOf(l), done=store.get('m4-done',{}), open=store.get('m4-open-'+l.id,[0]);
+  const blocks=l.blocks.map((b,i)=>`<section class="blk ${open.includes(i)?'open':''}" style="--i:${i}" data-b="${i}">
+    <button class="bh" type="button" aria-expanded="${open.includes(i)}"><span class="bn">${String(i+1).padStart(2,'0')}</span><span><h3>${esc(b.h)}</h3><small>${esc(b.s)}</small></span><span class="pm" aria-hidden="true"></span></button>
+    <div class="bb">${b.c.map(piece).join('')}</div></section>`).join('');
+  const prev = idx>0?`<button class="btn" data-go="${LESSONS[idx-1].id}">← Урок ${LESSONS[idx-1].no}</button>`:'<span></span>';
+  const next = idx<LESSONS.length-1?`<button class="btn primary" data-go="${LESSONS[idx+1].id}">Урок ${LESSONS[idx+1].no} →</button>`:'<span></span>';
+  $('#main').innerHTML=`
+  <div class="lh">
+    <div class="rubrics"><span class="rubric t">Урок ${l.no}</span><span class="rubric b">${esc(l.block)}</span></div>
+    <h2>${titleHTML(l.title)}</h2>
+    <p class="can"><b>После урока вы сможете</b> ${esc(l.can)}</p>
+    <div class="need"><span>Понадобится:</span>${l.need.map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div>
+    <div class="tools"><button class="tbtn" id="openAll" type="button">Раскрыть все блоки</button><button class="tbtn" id="closeAll" type="button">Свернуть</button></div>
+  </div>
+  <div class="blocks">${blocks}</div>
+  <section class="hw"><div class="rubrics" style="margin:0"><span class="rubric t">Задание к уроку ${l.no}</span></div>
+    <h3>${l.hw.t}</h3>${checklist(l.hw.tasks,'m4-hw-'+l.id)}
+    <p class="donebox"><b>Готово, если</b> ${esc(l.hw.done)}</p>
+    ${l.ready?`<h3>Итог <em>модуля</em></h3><p>Проверьте перед разбором в пятницу 11.12.</p>${checklist(l.ready,'m4-ready')}`:''}
+    <button class="finish ${done[l.id]?'on':''}" id="finish" type="button">${done[l.id]?'Урок пройден ✓':'Отметить урок пройденным'}</button>
+  </section>
+  <div class="pager">${prev}${next}</div>`;
+  bind(l);
+}
+function bind(l){
+  const saveOpen=()=>store.set('m4-open-'+l.id,[...document.querySelectorAll('.blk.open')].map(b=>+b.dataset.b));
+  document.querySelectorAll('.blk .bh').forEach(h=>h.onclick=()=>{ const b=h.parentElement; b.classList.toggle('open'); h.setAttribute('aria-expanded',b.classList.contains('open')); saveOpen(); });
+  $('#openAll').onclick=()=>{ document.querySelectorAll('.blk').forEach(b=>{b.classList.add('open');b.querySelector('.bh').setAttribute('aria-expanded','true');}); saveOpen(); };
+  $('#closeAll').onclick=()=>{ document.querySelectorAll('.blk').forEach(b=>{b.classList.remove('open');b.querySelector('.bh').setAttribute('aria-expanded','false');}); saveOpen(); };
+  document.querySelectorAll('[data-tabs]').forEach(box=>box.querySelectorAll('[role=tab]').forEach(t=>t.onclick=()=>{
+    box.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===t));
+    box.querySelectorAll('.tp').forEach(p=>p.hidden=p.dataset.p!==t.dataset.k);
+  }));
+  document.querySelectorAll('[data-reveal]').forEach(b=>b.onclick=()=>{ const a=b.nextElementSibling; a.hidden=!a.hidden; b.textContent=a.hidden?b.textContent.replace('Скрыть','Показать'):b.textContent.replace('Показать','Скрыть'); });
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{
+    const pre=b.closest('.prompt').querySelector('pre');
+    const ok=()=>{ b.textContent='Скопировано'; b.classList.add('done'); setTimeout(()=>{b.textContent='Копировать';b.classList.remove('done');},1600); };
+    const fb=()=>{ const r=document.createRange(); r.selectNodeContents(pre); const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent='Выделено — Cmd/Ctrl+C'; };
+    try{ navigator.clipboard.writeText(pre.textContent).then(ok,fb); }catch(e){ fb(); }
+  });
+  document.querySelectorAll('input[data-k]').forEach(cb=>cb.onchange=()=>{ const k=cb.dataset.k,s=store.get(k,{}); s[cb.dataset.i]=cb.checked; store.set(k,s); });
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ location.hash=b.dataset.go; });
+  $('#finish').onclick=()=>{ const d=store.get('m4-done',{}); d[l.id]=!d[l.id]; store.set('m4-done',d); renderToc(); const f=$('#finish'); f.classList.toggle('on',d[l.id]); f.textContent=d[l.id]?'Урок пройден ✓':'Отметить урок пройденным'; };
+}
+function route(e){
+  const h=(location.hash||'').slice(1);
+  view = LESSONS.some(l=>l.id===h) ? h : store.get('m4-view','l1');
+  if(!LESSONS.some(l=>l.id===view)) view='l1';
+  store.set('m4-view',view);
+  renderToc(); renderLesson(LESSONS.find(l=>l.id===view));
+  if(e) document.querySelector('.grid').scrollIntoView({block:'start'});
+}
+window.addEventListener('hashchange',route);
+route();
+
+/* ---------- скачивание готовых файлов ----------
+   В просмотрщике claude.ai — через его окно сохранения; на обычном сайте — простая ссылка. */
+let DL=null;
+if(window.claude && typeof window.claude.use==='function') window.claude.use('downloads').then(d=>{DL=d;}).catch(()=>{});
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[download]'); if(!a||!DL) return;
+  e.preventDefault();
+  fetch(a.getAttribute('href')).then(r=>{ if(!r.ok) throw {code:'unavailable'}; return r.blob(); })
+    .then(b=>DL.save({filename:a.getAttribute('download'),data:b}))
+    .catch(err=>{ if(err&&(err.code==='declined')) return; window.open(a.href,'_blank','noopener'); });
+});
+</script>
+
+</body>
+</html>
